@@ -1,0 +1,108 @@
+usage: |
+  首次打开请创建个人账号。旧版用户可以继续用原密码或选择原懒猫 OIDC 账号登录。
+  选择「记住并登录」可在下次打开时自动登录。工作区与账号保存在 /lzcapp/var/PilotDeck。
+application:
+  subdomain: pilotdeck
+  multi_instance: true
+  oidc_redirect_path: /api/auth/oidc/callback
+  # This personal workspace has no anonymous HTTP routes. The OIDC callback uses the same device login.
+  upstreams:
+    - location: /
+      backend: http://pilotdeck:3001
+      disable_trim_location: true
+  injects:
+  - id: pilotdeck-password-login
+    'on': browser
+    auth_required: true
+    when:
+      - /
+    do:
+      - src: file:///lzcapp/pkg/content/lazycat-injects/password-login.js
+  - id: lazycat-file-bridge
+    'on': request
+    auth_required: true
+    when:
+    - /__lazycat_file_bridge/*
+    do:
+    - params:
+        appDomain: '{{ .S.AppDomain }}'
+        boxDomain: '{{ .S.BoxDomain }}'
+      src: |
+        const bridgePrefix = "/__lazycat_file_bridge";
+        const requestHost = String(ctx.request.host || "")
+          .split(":")[0]
+          .toLowerCase();
+        const appHost = String(ctx.params.appDomain).toLowerCase();
+        const boxDomain = String(ctx.params.boxDomain).toLowerCase();
+        const method = String(ctx.request.method || "").toUpperCase();
+
+        if (
+          requestHost !== appHost ||
+          !appHost.endsWith("." + boxDomain) ||
+          !["GET", "HEAD", "PUT"].includes(method)
+        ) {
+          ctx.response.send(
+            ["GET", "HEAD", "PUT"].includes(method) ? 400 : 405,
+            "Invalid LazyCat file bridge request",
+          );
+          return;
+        }
+
+        const fileOrigin = "https://file." + boxDomain;
+        const targetPath =
+          "/files/home" + ctx.request.path.slice(bridgePrefix.length);
+
+        ctx.headers.del("Origin");
+        ctx.headers.del("Referer");
+        ctx.proxy.to(fileOrigin, {
+          path: targetPath,
+          query: ctx.request.raw_query,
+          use_target_host: true,
+          timeout_ms: 120000,
+          on_fail: "error",
+        });
+  - id: open-save-chooser
+    'on': browser
+    auth_required: true
+    when:
+    - /*
+    do:
+    - src: file:///lzcapp/pkg/content/lazycat-injects/lzc-file-chooser-inject.js
+      params:
+        diskRoot: /_lzc/files/home
+        fileBridgeRoot: /__lazycat_file_bridge
+        fallbackMime: application/octet-stream
+        locale: auto
+        hooks:
+          fileSystemAccess: true
+          fileInput: true
+          downloadAnchor: true
+services:
+  pilotdeck:
+    image: registry.lazycat.cloud/edward/lazycat_9527/pilotdeck:debb982dfd233562
+    environment:
+      - HOST=0.0.0.0
+      - SERVER_PORT=3001
+      - PILOTDECK_GATEWAY_PORT=18789
+      - PILOT_HOME=/lzcapp/var/PilotDeck
+      - DATABASE_PATH=/lzcapp/var/PilotDeck/auth.db
+      - WORKSPACES_ROOT=/lzcapp/var/PilotDeck
+      - JWT_SECRET={{ stable_secret "pilotdeck_jwt_secret" }}
+      - PILOTDECK_DISABLE_LOCAL_AUTH=0
+      - PILOTDECK_OIDC_CLIENT_ID=${LAZYCAT_AUTH_OIDC_CLIENT_ID}
+      - PILOTDECK_OIDC_CLIENT_SECRET=${LAZYCAT_AUTH_OIDC_CLIENT_SECRET}
+      - PILOTDECK_OIDC_ISSUER_URI=${LAZYCAT_AUTH_OIDC_ISSUER_URI}
+      - PILOTDECK_OIDC_AUTH_URI=${LAZYCAT_AUTH_OIDC_AUTH_URI}
+      - PILOTDECK_OIDC_TOKEN_URI=${LAZYCAT_AUTH_OIDC_TOKEN_URI}
+      - PILOTDECK_OIDC_USERINFO_URI=${LAZYCAT_AUTH_OIDC_USERINFO_URI}
+      - PILOTDECK_OIDC_REDIRECT_URI=https://${LAZYCAT_APP_DOMAIN}/api/auth/oidc/callback
+    binds:
+      - /lzcapp/var/PilotDeck:/lzcapp/var/PilotDeck
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:3001/health >/dev/null || exit 1
+      start_period: 60s
+      interval: 30s
+      timeout: 5s
+      retries: 3

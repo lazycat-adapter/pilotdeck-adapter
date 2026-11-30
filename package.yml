@@ -1,0 +1,26 @@
+package: cloud.lazycat.app.pilotdeck
+version: 0.1.0
+name: PilotDeck
+description: 面向本地与团队工作区的智能代理工作台。
+author: OpenBMB
+license: AGPL-3.0
+homepage: https://github.com/OpenBMB/PilotDeck
+min_os_version: 1.5.0
+permissions:
+  required:
+    - net.internet
+  optional:
+    - document.write
+unsupported_platforms:
+  - ios
+  - android
+  - tvos
+locales:
+  zh-CN:
+    usage: 首次使用请创建个人账号。旧版用户可以使用原密码，或通过原懒猫 OIDC 身份进入原工作区并设置密码。选择「记住并登录」后，再次打开可自动进入。
+    name: PilotDeck
+    description: 面向本地与团队工作区的智能代理工作台。
+  en-US:
+    usage: Create a personal account on first use. Existing users can sign in with their password or use their original LazyCat OIDC identity to access the same workspace and set a password. Select Remember and sign in to enable automatic sign-in.
+    name: PilotDeck
+    description: An AI agent workspace for local and team projects.
