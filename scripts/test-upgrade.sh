@@ -55,7 +55,7 @@ fi
 if [[ "$mode" != recorded ]] && ! docker image inspect "$old_ref" >/dev/null 2>&1; then
   if ! LC_ALL=C docker pull "$old_ref" > "$scratch/pull.log" 2>&1; then
     cat "$scratch/pull.log" >&2
-    if [[ "$mode" == auto ]] && grep -Eiq 'unauthorized|authentication required|(^|[^0-9])(401 Unauthorized|403 Forbidden)([^0-9]|$)|denied: requested access to the resource is denied' "$scratch/pull.log"; then
+    if [[ "$mode" == auto ]] && grep -Eiq 'unauthorized|authentication required|no basic auth credentials|(^|[^0-9])(401 Unauthorized|403 Forbidden)([^0-9]|$)|denied: requested access to the resource is denied' "$scratch/pull.log"; then
       echo 'Registry denied access to the pinned store image. Using its recorded synthetic state.'
       mode=recorded
     else
