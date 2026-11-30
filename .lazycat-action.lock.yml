@@ -6,7 +6,7 @@ source:
     revision: a68323c2170489aef2394869ac823c35c1d3e9d7
     tag: v2026.11.26
 fingerprint: sha256:aa5ca918b1286375367d435bdc2d10aeb1358e8aa60d0c8e2a1e9bc0d0472cc9
-status: packaged
+status: submitted
 images:
     - id: pilotdeck
       source_ref: ttl.sh/lazycat-pilotdeck-aa5ca918b128:24h@sha256:260d37afeb73bafc34780a6efb7f29358e3d82c1b4d401f267023ee0d3e95a40
@@ -23,3 +23,18 @@ application:
         - fix(router): route eligible models with cache-aware costs
         https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.11.26
 packaged_at: 2026-11-30T09:20:38.764888147Z
+reviews:
+    - id: 24397
+      source:
+        kind: git
+        version: 2026.11.26
+        ref: refs/tags/v2026.11.26
+        revision: a68323c2170489aef2394869ac823c35c1d3e9d7
+        tag: v2026.11.26
+      fingerprint: sha256:aa5ca918b1286375367d435bdc2d10aeb1358e8aa60d0c8e2a1e9bc0d0472cc9
+      application_version: 2026.11.26
+      lpk_sha256: 32f1f5c718b289f4b293d9ec4ffebb4024ad0498e5267f1b7ca3b1d6d094b995
+      status: waiting
+      created_at: 2026-11-30T09:20:56.654Z
+      submitted_at: 2026-11-30T09:20:56.763651503Z
+      checked_at: 2026-11-30T09:20:56.763652088Z
