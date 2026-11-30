@@ -41,6 +41,8 @@ def main():
             change = re.sub(r"\s+by @[\w-]+ in https://github\.com/\S+\s*$", "", line[2:].strip())
             if change:
                 changes.append(change[:300])
+    if not changes:
+        print("Updated the PilotDeck web application and gateway to this upstream release.")
     for change in changes[:8]:
         print("- " + change)
     print(f"https://github.com/OpenBMB/PilotDeck/releases/tag/{tag}")

@@ -19,8 +19,9 @@ assert.equal(env.size, entries.length, 'Duplicate service environment variable')
 assert.equal(manifest.application.oidc_redirect_path, '/api/auth/oidc/callback');
 assert.ok(service.binds.includes(home + ':' + home), 'App state bind must use the original path');
 
+const state = legacy ? home : home + '/.pilotdeck-state';
 const expected = {
-  PILOT_HOME: home, WORKSPACES_ROOT: home, DATABASE_PATH: home + '/auth.db',
+  PILOT_HOME: state, WORKSPACES_ROOT: home, DATABASE_PATH: state + '/auth.db',
   JWT_SECRET: '{{ stable_secret "pilotdeck_jwt_secret" }}', PILOTDECK_DISABLE_LOCAL_AUTH: '0',
   PILOTDECK_OIDC_CLIENT_ID: '${LAZYCAT_AUTH_OIDC_CLIENT_ID}',
   PILOTDECK_OIDC_CLIENT_SECRET: '${LAZYCAT_AUTH_OIDC_CLIENT_SECRET}',

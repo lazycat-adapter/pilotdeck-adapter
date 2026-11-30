@@ -29,6 +29,10 @@ async function main() {
       res.writeHead(200, {'Content-Type':'text/markdown'});
       return res.end(markdown);
     }
+    if (req.url === '/api/auth/user') {
+      res.writeHead(req.headers.authorization === 'Bearer fixture-session' ? 200 : 403);
+      return res.end();
+    }
     if (req.url.startsWith('/api/auth/')) {
       let data = '';
       for await (const chunk of req) data += chunk;
@@ -85,9 +89,11 @@ async function main() {
     await page.getByRole('status').filter({hasText:'未能登录'}).waitFor();
     assert.equal(await page.evaluate(() => localStorage.getItem('auth-token')),null);
     accountId = 2;
-    await page.evaluate(() => sessionStorage.clear());
+    await page.evaluate(() => {sessionStorage.clear();localStorage.setItem('auth-token','expired-token');});
     await page.reload();
     await page.addScriptTag({content:inject});
+    // The upstream auth context removes a rejected existing session and rerenders the form.
+    await page.evaluate(() => {localStorage.removeItem('auth-token');document.body.append(document.createElement('p'));});
     await page.waitForFunction(() => localStorage.getItem('auth-token') === 'fixture-session');
     assert.deepEqual(hits.slice(-2), ['/api/auth/login','/api/auth/login']);
     await page.evaluate(() => {

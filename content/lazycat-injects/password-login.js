@@ -83,10 +83,21 @@
     await authenticate(saved.username, saved.password, saved.id);
   }
 
+  let lastToken;
   function scan() {
-    if (localStorage.getItem(sessionKey)) {
-      // An explicit logout later in this tab must leave the login form accessible.
-      sessionStorage.setItem(attempted, '1');
+    const token = localStorage.getItem(sessionKey);
+    if (token) {
+      // Preserve logout in this tab only after the native server accepts the
+      // existing session. An expired token on a new visit must allow sign-in.
+      if (token !== lastToken) {
+        lastToken = token;
+        fetch('/api/auth/user', {
+          headers: { Authorization: 'Bearer ' + token }, credentials: 'same-origin',
+          redirect: 'error', cache: 'no-store',
+        }).then(response => {
+          if (response.ok && localStorage.getItem(sessionKey) === token) sessionStorage.setItem(attempted, '1');
+        }).catch(() => {});
+      }
       return;
     }
     const user = document.querySelector('#root form input#username[autocomplete="username"]');

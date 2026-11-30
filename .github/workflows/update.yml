@@ -37,7 +37,28 @@ concurrency:
   group: lazycat-adapter-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test identity and data migration
+        run: node --test image/identity/test/*.test.mjs image/layout/*.test.mjs
+      - name: Test sign-in and file picker in Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          deps="$RUNNER_TEMP/pilotdeck-browser-tests"
+          npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund playwright-core@1.60.0
+          PLAYWRIGHT_CORE="$deps/node_modules/playwright-core" CHROME="$(command -v google-chrome)" node scripts/check-browser.cjs
   update:
+    needs: test
     uses: lazycat-adapter/lazycat-action/.github/workflows/lazycat.yml@v1
     with:
       config: lazycat-action.yml

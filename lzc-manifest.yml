@@ -84,8 +84,8 @@ services:
       - HOST=0.0.0.0
       - SERVER_PORT=3001
       - PILOTDECK_GATEWAY_PORT=18789
-      - PILOT_HOME=/lzcapp/var/PilotDeck
-      - DATABASE_PATH=/lzcapp/var/PilotDeck/auth.db
+      - PILOT_HOME=/lzcapp/var/PilotDeck/.pilotdeck-state
+      - DATABASE_PATH=/lzcapp/var/PilotDeck/.pilotdeck-state/auth.db
       - WORKSPACES_ROOT=/lzcapp/var/PilotDeck
       - JWT_SECRET={{ stable_secret "pilotdeck_jwt_secret" }}
       - PILOTDECK_DISABLE_LOCAL_AUTH=0

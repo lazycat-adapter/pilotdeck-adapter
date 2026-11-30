@@ -42,6 +42,11 @@ async function provider(req, res) {
     return;
   }
   const url = new URL(req.url, issuer);
+  if (url.pathname === '/model/v1/chat/completions' && req.method === 'POST') {
+    if (req.headers.authorization !== 'Bearer ' + credentials.MODEL_KEY) return send(res, 401, { error: 'unauthorized' });
+    return send(res, 200, { id: 'fixture-completion', object: 'chat.completion', model: 'chat',
+      choices: [{ index: 0, message: { role: 'assistant', content: 'Test response' }, finish_reason: 'stop' }] });
+  }
   if (url.pathname === '/.well-known/openid-configuration') {
     return send(res, 200, {
       issuer, authorization_endpoint: issuer + '/authorize', token_endpoint: issuer + '/token',
