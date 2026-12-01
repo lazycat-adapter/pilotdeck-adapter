@@ -10,7 +10,8 @@ const picker = readFileSync(join(__dirname, '../content/lazycat-injects/lzc-file
 const credential = { username: 'test-account', password: 'local-fixture-password', id: 2 };
 const body = register => '<div id="root"><form><input required id="username" autocomplete="username">' +
   '<input required id="password" type="password" autocomplete="' + (register ? 'new' : 'current') + '-password">' +
-  (register ? '<input required id="confirmPassword" type="password" autocomplete="new-password">' : '') + '</form></div>';
+  (register ? '<input required id="confirmPassword" type="password" autocomplete="new-password">' : '') +
+  '<button type="submit">' + (register ? 'Create Account' : 'Sign In') + '</button></form></div>';
 
 async function main() {
   let hits = [];
@@ -51,37 +52,46 @@ async function main() {
   try {
     browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, headless:true });
     const page = await browser.newPage({locale:'en-US'});
+    const persisted = new Map();
+    const savedKey = 'pilotdeck.native-login.v1';
+    await page.exposeFunction('getCredential', k => persisted.get(k));
+    await page.exposeFunction('setCredential', (k, v) => persisted.set(k, v));
+    await page.exposeFunction('deleteCredential', k => persisted.delete(k));
     await page.addInitScript(() => {
       window.ctx = { safe_uid: 'test-owner', persist: {
-        get: async k => JSON.parse(localStorage.getItem(k)),
-        set: async (k,v) => localStorage.setItem(k, JSON.stringify(v)),
-        del: async k => localStorage.removeItem(k),
+        get: window.getCredential, set: window.setCredential, del: window.deleteCredential,
       }};
     });
+    page.setDefaultTimeout(8000);
     await page.goto(url);
     await page.addScriptTag({content:inject});
     await page.locator('#username').fill(credential.username);
     await page.locator('#password').fill(credential.password);
     status = 401;
-    await page.getByText('Remember and sign in',{exact:false}).click();
+    await page.getByRole('button',{name:'Sign In',exact:true}).click();
     await page.getByRole('status').filter({hasText:'未能登录'}).waitFor();
     assert.equal(await page.evaluate(() => localStorage.length),0);
+    assert.equal(persisted.size, 0);
     status = 200;
+    await Promise.all([page.waitForNavigation(), page.getByRole('button',{name:'Sign In',exact:true}).click()]);
+    assert.deepEqual(persisted.get(savedKey), credential);
+    persisted.clear();
+    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
     register = true;
     await page.reload();
     await page.addScriptTag({content:inject});
     await page.locator('#username').fill(credential.username);
     await page.locator('#password').fill(credential.password);
     await page.locator('#confirmPassword').fill(credential.password);
-    await page.getByText('Remember and create account',{exact:false}).click();
-    const savedKey = 'pilotdeck.native-login.v1';
+    await Promise.all([page.waitForNavigation(), page.locator('#confirmPassword').press('Enter')]);
     await page.waitForFunction(() => localStorage.getItem('auth-token') === 'fixture-session');
-    assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), savedKey), credential);
+    assert.deepEqual(persisted.get(savedKey), credential);
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), ['auth-token']);
     register = false;
     await page.evaluate(() => { localStorage.removeItem('auth-token'); });
     await page.reload();
     await page.addScriptTag({content:inject});
-    assert.deepEqual(hits, ['/api/auth/login','/api/auth/register']);
+    assert.deepEqual(hits, ['/api/auth/login','/api/auth/login','/api/auth/register']);
     await page.evaluate(() => sessionStorage.clear());
     accountId = 19;
     await page.reload();
@@ -93,7 +103,7 @@ async function main() {
     await page.reload();
     await page.addScriptTag({content:inject});
     // The upstream auth context removes a rejected existing session and rerenders the form.
-    await page.evaluate(() => {localStorage.removeItem('auth-token');document.body.append(document.createElement('p'));});
+    await Promise.all([page.waitForNavigation(), page.evaluate(() => {localStorage.removeItem('auth-token');document.body.append(document.createElement('p'));})]);
     await page.waitForFunction(() => localStorage.getItem('auth-token') === 'fixture-session');
     assert.deepEqual(hits.slice(-2), ['/api/auth/login','/api/auth/login']);
     await page.evaluate(() => {
@@ -137,7 +147,7 @@ async function main() {
     await page.getByRole('dialog').getByRole('button',{name:/local|本地/i}).click();
     await (await localDialog).setFiles({name:'native.md',mimeType:'text/markdown',buffer:Buffer.from(markdown)});
     assert.equal(await page.locator('#import-file').evaluate(el => el.files[0].name),'native.md');
-    console.log('Browser passed: failed login, opt-in signup, logout, identity mismatch, automatic login, cloud read/write byte comparison, native file selection.');
+    console.log('Browser passed: failed login, native signup, logout, identity mismatch, automatic login, cloud read/write byte comparison, native file selection.');
   } finally {
     await browser?.close();
     server.close();

@@ -1,6 +1,6 @@
 usage: |
   首次打开请创建个人账号。旧版用户可以继续用原密码或选择原懒猫 OIDC 账号登录。
-  选择「记住并登录」可在下次打开时自动登录。工作区与账号保存在 /lzcapp/var/PilotDeck。
+  创建账号或密码登录成功后，微服会自动记住凭据，下次打开可自动登录。工作区与账号保存在 /lzcapp/var/PilotDeck。
 application:
   subdomain: pilotdeck
   multi_instance: true

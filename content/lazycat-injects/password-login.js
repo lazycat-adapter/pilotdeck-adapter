@@ -21,19 +21,25 @@
     status.setAttribute('role', 'status');
     form.append(status);
     let busy = false;
-    const remember = button(form, confirm ? '记住并创建账号 / Remember and create account' : '记住并登录 / Remember and sign in', async () => {
+    const submit = form.querySelector('button[type="submit"]');
+    if (!submit) return;
+    // Both the native button and Enter submit this form. Handle it once, before
+    // React's delegated handler, so registration cannot send two requests.
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
       if (!form.reportValidity() || busy) return;
       if (confirm && (confirm.value !== pass.value || pass.value.length < 6 || user.value.trim().length < 3)) {
         status.textContent = '用户名至少 3 个字符，密码至少 6 个字符，且两次输入必须一致。';
         return;
       }
       await authenticate(user.value.trim(), pass.value, null);
-    });
+    }, true);
 
     async function authenticate(username, password, expectedId) {
       if (!username || !password || busy || !form.isConnected) return;
       busy = true;
-      remember.disabled = true;
+      submit.disabled = true;
       try {
         const response = await fetch('/api/auth/' + (confirm ? 'register' : 'login'), {
           method: 'POST', credentials: 'same-origin', redirect: 'error', cache: 'no-store',
@@ -60,7 +66,7 @@
         status.textContent = '未能登录或创建账号。请检查账号密码，也可以使用原来的懒猫 OIDC 入口。';
       } finally {
         busy = false;
-        remember.disabled = false;
+        submit.disabled = false;
       }
     }
 
