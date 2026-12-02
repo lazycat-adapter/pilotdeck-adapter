@@ -1,19 +1,37 @@
 version: 2
 source:
-  kind: git
-  version: 2026.11.26
-  ref: refs/tags/v2026.11.26
-  revision: a68323c2170489aef2394869ac823c35c1d3e9d7
-  tag: v2026.11.26
+    kind: git
+    version: 2026.11.26
+    ref: refs/tags/v2026.11.26
+    revision: a68323c2170489aef2394869ac823c35c1d3e9d7
+    tag: v2026.11.26
 fingerprint: sha256:f3130d09dd8ccd1d003f8586b2406fd0e1c514f25cd33c0148abf2afb0d04c4c
-status: packaged
+status: submitted
 images:
-- id: pilotdeck
-  source_ref: ttl.sh/lazycat-pilotdeck1-f3130d09dd8c:24h@sha256:1564938aca91c5110fce3da1c7c37f6bfb49ecf8c79c887a802fc99c6380024b
-  source_digest: sha256:1564938aca91c5110fce3da1c7c37f6bfb49ecf8c79c887a802fc99c6380024b
-  runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-f3130d09dd8c:dbcbc5000dd3a5e4
+    - id: pilotdeck
+      source_ref: ttl.sh/lazycat-pilotdeck1-f3130d09dd8c:24h@sha256:1564938aca91c5110fce3da1c7c37f6bfb49ecf8c79c887a802fc99c6380024b
+      source_digest: sha256:1564938aca91c5110fce3da1c7c37f6bfb49ecf8c79c887a802fc99c6380024b
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-f3130d09dd8c:dbcbc5000dd3a5e4
 application:
-  package: cloud.lazycat.app.pilotdeck1
-  version: 2026.11.26
-  lpk_sha256: e55e16e3f282cd401b91c51220876d85dbd585167d1efdfe44a0afa789a9ecf7
-packaged_at: '2026-12-02T08:41:36.867191+00:00'
+    package: cloud.lazycat.app.pilotdeck1
+    version: 2026.11.26
+    lpk_sha256: e55e16e3f282cd401b91c51220876d85dbd585167d1efdfe44a0afa789a9ecf7
+    changelog: |-
+        全新独立应用，支持工作舱、原生账号密码登录、懒猫凭据保存和网盘文件选择。
+        Independent PilotDeck package with native accounts, workspace storage and LazyCat file selection.
+packaged_at: 2026-12-02T08:41:36.867191Z
+reviews:
+    - id: 24593
+      source:
+        kind: git
+        version: 2026.11.26
+        ref: refs/tags/v2026.11.26
+        revision: a68323c2170489aef2394869ac823c35c1d3e9d7
+        tag: v2026.11.26
+      fingerprint: sha256:f3130d09dd8ccd1d003f8586b2406fd0e1c514f25cd33c0148abf2afb0d04c4c
+      application_version: 2026.11.26
+      lpk_sha256: e55e16e3f282cd401b91c51220876d85dbd585167d1efdfe44a0afa789a9ecf7
+      status: waiting
+      created_at: 2026-12-02T08:59:28.795Z
+      submitted_at: 2026-12-02T08:59:28.789882345Z
+      checked_at: 2026-12-02T08:59:28.789882649Z
