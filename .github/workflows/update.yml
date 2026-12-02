@@ -48,8 +48,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test identity and data migration
-        run: node --test image/identity/test/*.test.mjs image/layout/*.test.mjs
       - name: Test sign-in and file picker in Chrome
         shell: bash
         run: |

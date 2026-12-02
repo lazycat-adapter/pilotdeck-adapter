@@ -58,10 +58,10 @@ def main():
     name = "pilotdeck-login-" + secrets.token_hex(8)
     subprocess.run([
         "docker", "run", "--pull=never", "--detach", "--name", name,
-        "-p", "127.0.0.1::3001", "-v", "/lzcapp/var/PilotDeck",
-        "-e", "PILOT_HOME=/lzcapp/var/PilotDeck/.pilotdeck-state",
-        "-e", "DATABASE_PATH=/lzcapp/var/PilotDeck/.pilotdeck-state/auth.db",
-        "-e", "WORKSPACES_ROOT=/lzcapp/var/PilotDeck", "-e", "PILOTDECK_DISABLE_LOCAL_AUTH=0",
+        "-p", "127.0.0.1::3001", "-v", "/root/.pilotdeck", "-v", "/workspace",
+        "-e", "PILOT_HOME=/root/.pilotdeck",
+        "-e", "DATABASE_PATH=/root/.pilotdeck/auth.db",
+        "-e", "WORKSPACES_ROOT=/workspace", "-e", "PILOTDECK_DISABLE_LOCAL_AUTH=0",
         "-e", "JWT_SECRET=" + secrets.token_hex(32), image,
     ], stdout=subprocess.DEVNULL, check=True)
     try:

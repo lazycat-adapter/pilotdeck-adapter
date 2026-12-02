@@ -4,7 +4,7 @@ project:
   root: .
   build_config: lzc-build.yml
   package_file: package.yml
-  output: dist/cloud.lazycat.app.pilotdeck.lpk
+  output: dist/cloud.lazycat.app.pilotdeck1.lpk
   target_arch: amd64
 
 source:
@@ -23,7 +23,7 @@ changelog:
   command: python3 -B image/changelog.py
 
 state:
-  file: .lazycat-action.lock.yml
+  file: .lazycat-action.pilotdeck1.lock.yml
 
 update:
   strategy: publish
@@ -35,13 +35,13 @@ build:
     mode: command
     context: image
     command: python3 -B image/prepare.py
-    output_image: ttl.sh/lazycat-pilotdeck-{fingerprint}:24h
+    output_image: ttl.sh/lazycat-pilotdeck1-{fingerprint}:24h
 
 images:
   - id: pilotdeck
     target: service
     service: pilotdeck
-    source: ttl.sh/lazycat-pilotdeck
+    source: ttl.sh/lazycat-pilotdeck1
     delivery:
       mode: lazycat
       copy_timeout: 45m

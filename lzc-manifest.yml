@@ -1,11 +1,10 @@
 usage: |
-  首次打开请创建个人账号。旧版用户可以继续用原密码或选择原懒猫 OIDC 账号登录。
-  创建账号或密码登录成功后，微服会自动记住凭据，下次打开可自动登录。工作区与账号保存在 /lzcapp/var/PilotDeck。
+  首次使用请创建个人账号。注册或密码登录成功后，微服会记住登录信息，下次打开应用首页可自动登录。
+  首次使用智能体前请配置模型。账号和应用配置存放在 /lzcapp/var/state，工作舱文件存放在 /lzcapp/var/workspaces。
 application:
-  subdomain: pilotdeck
+  subdomain: pilotdeck1
   multi_instance: true
-  oidc_redirect_path: /api/auth/oidc/callback
-  # This personal workspace has no anonymous HTTP routes. The OIDC callback uses the same device login.
+  # A signed-in LazyCat user is required for every application and file route.
   upstreams:
     - location: /
       backend: http://pilotdeck:3001
@@ -18,6 +17,23 @@ application:
         - /
       do:
         - src: file:///lzcapp/pkg/content/lazycat-injects/password-login.js
+    - id: pilotdeck-password-request
+      'on': request
+      auth_required: true
+      when:
+        - /api/auth/register
+        - /api/auth/login
+        - /api/auth/logout
+      do:
+        - src: file:///lzcapp/pkg/content/lazycat-injects/password-request.js
+    - id: pilotdeck-password-response
+      'on': response
+      auth_required: true
+      when:
+        - /api/auth/register
+        - /api/auth/login
+      do:
+        - src: file:///lzcapp/pkg/content/lazycat-injects/password-response.js
     - id: lazycat-file-bridge
       'on': request
       auth_required: true
@@ -79,26 +95,20 @@ application:
               downloadAnchor: true
 services:
   pilotdeck:
-    # upstream: ttl.sh/lazycat-pilotdeck-aa5ca918b128:24h@sha256:260d37afeb73bafc34780a6efb7f29358e3d82c1b4d401f267023ee0d3e95a40
-    image: registry.lazycat.cloud/peter/lazycat-pilotdeck-aa5ca918b128:ad93d7fdadd6f10e
+    # upstream: ttl.sh/lazycat-pilotdeck1-f3130d09dd8c:24h@sha256:1564938aca91c5110fce3da1c7c37f6bfb49ecf8c79c887a802fc99c6380024b
+    image: registry.lazycat.cloud/peter/lazycat-pilotdeck1-f3130d09dd8c:dbcbc5000dd3a5e4
     environment:
       - HOST=0.0.0.0
       - SERVER_PORT=3001
       - PILOTDECK_GATEWAY_PORT=18789
-      - PILOT_HOME=/lzcapp/var/PilotDeck/.pilotdeck-state
-      - DATABASE_PATH=/lzcapp/var/PilotDeck/.pilotdeck-state/auth.db
-      - WORKSPACES_ROOT=/lzcapp/var/PilotDeck
-      - JWT_SECRET={{ stable_secret "pilotdeck_jwt_secret" }}
+      - PILOT_HOME=/root/.pilotdeck
+      - DATABASE_PATH=/root/.pilotdeck/auth.db
+      - WORKSPACES_ROOT=/workspace
+      - JWT_SECRET={{ stable_secret "pilotdeck1_jwt_secret" }}
       - PILOTDECK_DISABLE_LOCAL_AUTH=0
-      - PILOTDECK_OIDC_CLIENT_ID=${LAZYCAT_AUTH_OIDC_CLIENT_ID}
-      - PILOTDECK_OIDC_CLIENT_SECRET=${LAZYCAT_AUTH_OIDC_CLIENT_SECRET}
-      - PILOTDECK_OIDC_ISSUER_URI=${LAZYCAT_AUTH_OIDC_ISSUER_URI}
-      - PILOTDECK_OIDC_AUTH_URI=${LAZYCAT_AUTH_OIDC_AUTH_URI}
-      - PILOTDECK_OIDC_TOKEN_URI=${LAZYCAT_AUTH_OIDC_TOKEN_URI}
-      - PILOTDECK_OIDC_USERINFO_URI=${LAZYCAT_AUTH_OIDC_USERINFO_URI}
-      - PILOTDECK_OIDC_REDIRECT_URI=https://${LAZYCAT_APP_DOMAIN}/api/auth/oidc/callback
     binds:
-      - /lzcapp/var/PilotDeck:/lzcapp/var/PilotDeck
+      - /lzcapp/var/state:/root/.pilotdeck
+      - /lzcapp/var/workspaces:/workspace
     healthcheck:
       test:
         - CMD-SHELL

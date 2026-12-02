@@ -1,4 +1,4 @@
-"""Build the selected PilotDeck release, test an upgrade, then stage that exact image."""
+"""Build the selected PilotDeck release, test setup and password login, then stage that exact image."""
 
 import argparse
 from datetime import date
@@ -14,17 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 PLATFORM = "linux/amd64"
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 TAG = re.compile(r"refs/tags/v(\d{4})\.(\d{2})\.(\d{2})(?:-r[2-9])?")
-
-# Append to the final stage of the checked-out Dockerfile so upstream decides
-# how to build its gateway, native modules, UI and runtime for each release.
-ADAPTER_LAYER = r"""
-COPY --from=identity / /app/ui/server/identity/
-RUN cd /app/ui/server/identity && npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm test && node install.mjs /app
-COPY --from=layout / /app/lazycat-layout/
-RUN cd /app/lazycat-layout && node --test ./*.test.mjs && node install.mjs /app
-ENTRYPOINT ["/bin/sh", "-ec", "node /app/lazycat-layout/migrate.mjs && exec /docker-entrypoint.sh \"$@\"", "--"]
-"""
-
 
 def output(*args):
     return subprocess.check_output(args, text=True).strip()
@@ -52,39 +41,30 @@ def selected_source():
 def build(directory, ref, revision, version):
     dockerfile = (directory / "Dockerfile").read_text()
     ui_build = "RUN cd ui && npm run build"
-    upstream_entry = 'ENTRYPOINT ["/docker-entrypoint.sh"]'
-    # Match a whole instruction so upstream Dockerfile changes fail closed.
     lines = dockerfile.splitlines()
     if lines.count(ui_build) != 1:
         raise SystemExit("Cannot locate the upstream Vite build to enable account login")
-    if lines.count(upstream_entry) != 1:
-        raise SystemExit("Expected the upstream entrypoint used by the data migration wrapper")
-    lines.remove(upstream_entry)
-    # Vite compiles this setting into the browser bundle. The server reads
-    # the same value from the LazyCat service environment at startup.
-    lines[lines.index(ui_build)] = """COPY --from=compat /model-free-history.patch /tmp/
-RUN git apply /tmp/model-free-history.patch && cd ui && npm test -- --project client src/components/auth/view/ProtectedRoute.test.tsx
+    lines[lines.index(ui_build)] = """COPY --from=compat /volume-paths.patch /tmp/
+RUN git apply /tmp/volume-paths.patch
 RUN cd ui && PILOTDECK_DISABLE_LOCAL_AUTH=0 npm run build"""
     # The per-build tag prevents concurrent runs from replacing the loaded image.
-    candidate = "pilotdeck-build:" + uuid4().hex
+    candidate = "pilotdeck1-build:" + uuid4().hex
     subprocess.run([
         "docker", "buildx", "build", "--builder", "default", "--load",
         "--platform", PLATFORM, "--provenance=false", "--tag", candidate,
-        "--build-context", f"identity={ROOT / 'image/identity'}",
         "--build-context", f"compat={ROOT / 'image/compat'}",
-        "--build-context", f"layout={ROOT / 'image/layout'}",
         "--label", "org.opencontainers.image.source=https://github.com/OpenBMB/PilotDeck",
         "--label", "org.opencontainers.image.version=" + ref.removeprefix("refs/tags/"),
         "--label", "org.opencontainers.image.revision=" + revision,
         "--file", "-", str(directory),
-    ], input="\n".join(lines) + "\n" + ADAPTER_LAYER, text=True, check=True)
+    ], input="\n".join(lines) + "\n", text=True, check=True)
     image = json.loads(output("docker", "image", "inspect", candidate))[0]
     if not DIGEST.fullmatch(image["Id"]) or f"{image['Os']}/{image['Architecture']}" != PLATFORM:
         raise SystemExit("Built image differs from the target platform")
     labels = image["Config"]["Labels"]
     if labels["org.opencontainers.image.revision"] != revision:
         raise SystemExit("Built image differs from the selected commit")
-    subprocess.run(["docker", "tag", image["Id"], "pilotdeck-candidate:" + version], check=True)
+    subprocess.run(["docker", "tag", image["Id"], "pilotdeck1-candidate:" + version], check=True)
     subprocess.run(["docker", "image", "rm", candidate], check=True)
     return image["Id"]
 
@@ -107,7 +87,7 @@ def write_receipt(staging, image_id, ref, revision, version, app_version):
         "source_revision": revision, "source_ref": ref, "source_version": version,
         "application_version": app_version,
     }
-    destination = ROOT / ".lazycat-action/pilotdeck-verification.json"
+    destination = ROOT / ".lazycat-action/pilotdeck1-verification.json"
     destination.parent.mkdir(exist_ok=True)
     with NamedTemporaryFile("w", dir=destination.parent, delete=False) as stream:
         json.dump(receipt, stream)
@@ -127,11 +107,10 @@ def main():
         fingerprint = os.environ["LAZYCAT_BUILD_FINGERPRINT"]
         staging = os.environ["LAZYCAT_OUTPUT_IMAGE"]
         app_version = os.environ["LAZYCAT_APPLICATION_VERSION"]
-        if not DIGEST.fullmatch(fingerprint) or staging != f"ttl.sh/lazycat-pilotdeck-{fingerprint[7:19]}:24h":
+        if not DIGEST.fullmatch(fingerprint) or staging != f"ttl.sh/lazycat-pilotdeck1-{fingerprint[7:19]}:24h":
             raise SystemExit("Staging reference differs from the executor's fingerprint")
     image_id = build(directory, ref, revision, version)
     subprocess.run(["python3", "-B", "image/check-login.py", image_id], check=True)
-    subprocess.run(["bash", "scripts/test-upgrade.sh", image_id], check=True)
     print(f"Verified {ref} ({revision}), image {image_id}", flush=True)
     if args.verify_only:
         return

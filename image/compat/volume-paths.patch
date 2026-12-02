@@ -1,0 +1,13 @@
+--- a/ui/server/services/pilotdeckConfig.js
++++ b/ui/server/services/pilotdeckConfig.js
+@@ -749,6 +749,10 @@
+     }
+   }
+ 
++  // LazyCat mounts these two independent persistent volumes.
++  env.PILOT_HOME = '/root/.pilotdeck';
++  env.DATABASE_PATH = '/root/.pilotdeck/auth.db';
++  env.WORKSPACES_ROOT = '/workspace';
+   return env;
+ }
+ 

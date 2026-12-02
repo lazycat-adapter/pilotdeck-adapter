@@ -1,7 +1,0 @@
-{
-  "name": "pilotdeck-lazycat-identity",
-  "private": true,
-  "type": "module",
-  "scripts": { "test": "node --test test/*.test.mjs" },
-  "dependencies": { "openid-client": "6.9.1" }
-}

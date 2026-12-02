@@ -1,7 +1,7 @@
-package: cloud.lazycat.app.pilotdeck
-version: 2026.11.27
+package: cloud.lazycat.app.pilotdeck1
+version: 2026.11.26
 name: PilotDeck
-description: 面向本地与团队工作区的智能代理工作台。
+description: PilotDeck 是一个以WorkSpace（工作舱）为核心设计的开源智能体操作系统，面向通用场景、适用于多任务，是 Agent 时代一个真正的生产力工具。
 author: OpenBMB
 license: AGPL-3.0
 homepage: https://github.com/OpenBMB/PilotDeck
@@ -17,10 +17,10 @@ unsupported_platforms:
   - tvos
 locales:
   zh-CN:
-    usage: 首次使用请创建个人账号。旧版用户可以使用原密码，或通过原懒猫 OIDC 身份进入原工作区并设置密码。创建账号或密码登录成功后，微服会自动记住凭据，下次打开可自动登录。
+    usage: 首次使用请创建个人账号。注册或密码登录成功后，微服会记住登录信息，下次打开应用首页可自动登录。首次使用智能体前请在设置中配置模型。
     name: PilotDeck
-    description: 面向本地与团队工作区的智能代理工作台。
+    description: PilotDeck 是一个以WorkSpace（工作舱）为核心设计的开源智能体操作系统，面向通用场景、适用于多任务，是 Agent 时代一个真正的生产力工具。
   en-US:
-    usage: Create a personal account on first use. Existing users can sign in with their password or use their original LazyCat OIDC identity to access the same workspace and set a password. After successful registration or password sign-in, LazyCat remembers your credentials and signs you in on your next visit.
+    usage: Create a personal account on first use. After successful registration or password sign-in, LazyCat remembers your credentials for the next visit. Configure a model before using the agent.
     name: PilotDeck
-    description: An AI agent workspace for local and team projects.
+    description: An open-source agent operating system that organizes general-purpose multitasking around workspaces.

@@ -1064,10 +1064,16 @@ if (!customElements.get("lzc-file-picker")) {
     return result.value;
   };
 
-  const isDownloadAnchor = (anchor) =>
-    anchor instanceof HTMLAnchorElement &&
-    anchor.hasAttribute("download") &&
-    /^(?:blob:|data:)/i.test(anchor.href);
+  const isDownloadAnchor = (anchor) => {
+    if (!(anchor instanceof HTMLAnchorElement) || !anchor.hasAttribute("download") || !anchor.href)
+      return false;
+    const url = new URL(anchor.href);
+    if (url.protocol === "blob:" || url.protocol === "data:") return true;
+    // PilotDeck's workspace file tree downloads through its authenticated content endpoint.
+    return url.origin === location.origin &&
+      /^\/api\/projects\/[^/]+\/files\/content$/.test(url.pathname) &&
+      url.searchParams.get("download") === "1";
+  };
 
   const openNativeAnchor = (anchor) => {
     STATE.hooks.bypassAnchorClick = true;
@@ -1083,7 +1089,7 @@ if (!customElements.get("lzc-file-picker")) {
     // The page may revoke a blob URL before the user has selected a directory.
     const sourceUrl = anchor.href;
     const downloadName = anchor.download || "downloaded_file";
-    const captured = fetch(sourceUrl)
+    const captured = fetch(sourceUrl, { redirect: "error", referrerPolicy: "no-referrer" })
       .then(async (response) => {
         if (!response.ok)
           throw new Error(`Failed to read download: ${response.status}`);

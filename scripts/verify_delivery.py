@@ -19,11 +19,11 @@ def check(manifest, package, proof):
     digest = proof["digest"]
     if not DIGEST.fullmatch(digest) or not DIGEST.fullmatch(proof["image_id"]):
         raise ValueError("Invalid verification receipt")
-    if not re.fullmatch(r"ttl\.sh/lazycat-pilotdeck-[0-9a-f]{12}:24h", proof["staging"]):
+    if not re.fullmatch(r"ttl\.sh/lazycat-pilotdeck1-[0-9a-f]{12}:24h", proof["staging"]):
         raise ValueError("Unexpected staged image")
     upstream = re.findall(r"^\s*# upstream:\s+(\S+)\s*$", manifest, re.MULTILINE)
     if upstream != [proof["staging"] + "@" + digest]:
-        raise ValueError("The executor selected a different staging digest from the upgrade test")
+        raise ValueError("The executor selected a different staging digest from the candidate test")
     runtime = one_field(manifest, "image")
     # The copy API preserves the staging repository name and returns a
     # content-derived 16-hex tag under the developer's LazyCat namespace.
@@ -31,16 +31,16 @@ def check(manifest, package, proof):
     official_tag = rf"registry\.lazycat\.cloud/(?:[a-z0-9][a-z0-9._-]*/)+{re.escape(staged_name)}:[0-9a-f]{{16}}"
     if not re.fullmatch(official_tag, runtime):
         raise ValueError("The runtime image has not been copied to the official registry")
-    if (one_field(package, "package") != "cloud.lazycat.app.pilotdeck"
+    if (one_field(package, "package") != "cloud.lazycat.app.pilotdeck1"
             or one_field(package, "version") != proof["application_version"]):
-        raise ValueError("Package/version mismatch with the upgrade receipt")
+        raise ValueError("Package/version mismatch with the build receipt")
     return runtime
 
 
 def main():
-    receipt = ROOT / ".lazycat-action/pilotdeck-verification.json"
+    receipt = ROOT / ".lazycat-action/pilotdeck1-verification.json"
     if not receipt.is_file():
-        raise SystemExit("Missing upgrade and image-copy receipt. Build the release through lazycat-action.")
+        raise SystemExit("Missing build and image-copy receipt. Build the release through lazycat-action.")
     proof = json.loads(receipt.read_text())
     runtime = check((ROOT / "lzc-manifest.yml").read_text(), (ROOT / "package.yml").read_text(), proof)
     # prepare.py checked the config ID of the staged image. LazyCat records

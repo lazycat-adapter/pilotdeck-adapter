@@ -1,123 +1,107 @@
-// Runs only on the signed-in user's PilotDeck landing page.
+// The LazyCat ingress supplies saved credentials only to this instance's native login endpoint.
 (() => {
-  if (window !== window.top || location.pathname !== '/' || !ctx.safe_uid || !ctx.persist) return;
-  const key = 'pilotdeck.native-login.v1';
-  const attempted = key + '.attempted';
+  if (window !== window.top || location.pathname !== '/' || !ctx.safe_uid || window.__pilotdeckLazyCatLogin) return;
   const sessionKey = 'auth-token';
-
-  function button(form, label, action) {
-    const element = document.createElement('button');
-    element.type = 'button';
-    element.textContent = label;
-    element.addEventListener('click', action);
-    form.append(element);
-    return element;
-  }
-
-  async function mount(form, user, pass, confirm) {
-    if (form.dataset.lazycatLogin) return;
-    form.dataset.lazycatLogin = '1';
-    const status = document.createElement('p');
-    status.setAttribute('role', 'status');
-    form.append(status);
-    let busy = false;
-    const submit = form.querySelector('button[type="submit"]');
-    if (!submit) return;
-    // Both the native button and Enter submit this form. Handle it once, before
-    // React's delegated handler, so registration cannot send two requests.
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (!form.reportValidity() || busy) return;
-      if (confirm && (confirm.value !== pass.value || pass.value.length < 6 || user.value.trim().length < 3)) {
-        status.textContent = '用户名至少 3 个字符，密码至少 6 个字符，且两次输入必须一致。';
-        return;
-      }
-      await authenticate(user.value.trim(), pass.value, null);
-    }, true);
-
-    async function authenticate(username, password, expectedId) {
-      if (!username || !password || busy || !form.isConnected) return;
-      busy = true;
-      submit.disabled = true;
-      try {
-        const response = await fetch('/api/auth/' + (confirm ? 'register' : 'login'), {
-          method: 'POST', credentials: 'same-origin', redirect: 'error', cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }),
-        });
-        if (!response.ok) throw new Error();
-        const { success, token, user: account } = await response.json();
-        if (!success || !Number.isSafeInteger(account?.id) || account.username !== username ||
-            typeof token !== 'string' || !token || (expectedId !== null && account.id !== expectedId)) throw new Error();
-        // An explicit sign-in elsewhere takes precedence while this request is in flight.
-        if (!form.isConnected || localStorage.getItem(sessionKey)) return;
-        if (expectedId === null) {
-          try {
-            await ctx.persist.set(key, { username, password, id: account.id });
-          } catch {
-            // Account creation/login already succeeded. The normal session must remain usable.
-            status.textContent = '已登录，微服未能记住本次凭据。';
-          }
-        }
-        sessionStorage.setItem(attempted, '1');
-        localStorage.setItem(sessionKey, token);
-        location.reload();
-      } catch {
-        status.textContent = '未能登录或创建账号。请检查账号密码，也可以使用原来的懒猫 OIDC 入口。';
-      } finally {
-        busy = false;
-        submit.disabled = false;
-      }
-    }
-
-    let saved;
-    try { saved = await ctx.persist.get(key); } catch { return; }
-    if (!saved || !form.isConnected) return;
-    button(form, '清除已记住的账号 / Forget account', async event => {
-      sessionStorage.setItem(attempted, '1');
-      try {
-        await ctx.persist.del(key);
-        event.target.remove();
-        status.textContent = '已清除。';
-      } catch { status.textContent = '清除失败，请重试。'; }
-    });
-    if (confirm || localStorage.getItem(sessionKey) || sessionStorage.getItem(attempted) ||
-        user.value || pass.value || !Number.isSafeInteger(saved.id) ||
-        typeof saved.username !== 'string' || typeof saved.password !== 'string') return;
-    sessionStorage.setItem(attempted, '1');
-    // Submit only to the native same-origin endpoint. Do not expose the password to a workspace DOM.
-    await authenticate(saved.username, saved.password, saved.id);
-  }
-
-  let lastToken;
   function scan() {
-    const token = localStorage.getItem(sessionKey);
-    if (token) {
-      // Preserve logout in this tab only after the native server accepts the
-      // existing session. An expired token on a new visit must allow sign-in.
-      if (token !== lastToken) {
-        lastToken = token;
-        fetch('/api/auth/user', {
-          headers: { Authorization: 'Bearer ' + token }, credentials: 'same-origin',
-          redirect: 'error', cache: 'no-store',
-        }).then(response => {
-          if (response.ok && localStorage.getItem(sessionKey) === token) sessionStorage.setItem(attempted, '1');
-        }).catch(() => {});
-      }
-      return;
-    }
+    if (location.pathname !== '/' || localStorage.getItem(sessionKey)) return;
     const user = document.querySelector('#root form input#username[autocomplete="username"]');
     const form = user?.form;
     const pass = form?.querySelector('input#password[type="password"]');
-    if (!pass || !['current-password', 'new-password'].includes(pass.autocomplete)) return;
+    const submit = form?.querySelector('button[type="submit"]');
+    if (!pass || !submit || form.dataset.lazycatLogin) return;
     const confirm = form.querySelector('input#confirmPassword[type="password"][autocomplete="new-password"]');
-    if ((pass.autocomplete === 'new-password') !== Boolean(confirm)) return;
-    void mount(form, user, pass, confirm);
+    if (pass.autocomplete !== (confirm ? 'new-password' : 'current-password')) return;
+    form.dataset.lazycatLogin = '1';
+    const label = document.createElement('label');
+    const remember = document.createElement('input');
+    remember.type = 'checkbox';
+    remember.checked = true;
+    label.append(remember, ' 在此微服用户的 PilotDeck 中记住账号和密码，下次自动登录');
+    form.insertBefore(label, submit);
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    form.append(status);
+    let attempt = 0;
+
+    function button(text, action) {
+      const element = document.createElement('button');
+      element.type = 'button';
+      element.textContent = text;
+      element.addEventListener('click', action);
+      form.append(element);
+      return element;
+    }
+
+    let controls;
+    function savedControls() {
+      if (controls) return;
+      controls = [
+        button('使用已记住的账号登录', () => signIn('manual')),
+        button('清除已记住的账号', async () => {
+          ++attempt;
+          try {
+            const response = await post('forget');
+            if (response.status !== 204) throw new Error();
+            controls.forEach(element => element.remove());
+            controls = null;
+            status.textContent = '已清除。';
+          } catch { status.textContent = '清除失败，请重试。'; }
+        }),
+      ];
+    }
+
+    function post(mode, body = {}) {
+      return fetch('/api/auth/' + (confirm && mode === 'remember' ? 'register' : 'login'), {
+        method: 'POST', credentials: 'same-origin', redirect: 'error', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'X-LazyCat-PilotDeck-Login': mode },
+        body: JSON.stringify(body),
+      });
+    }
+
+    async function signIn(mode, body) {
+      const current = ++attempt;
+      if (mode !== 'auto') submit.disabled = true;
+      try {
+        const response = await post(mode, body);
+        if (current !== attempt || !form.isConnected || location.pathname !== '/') return;
+        if (mode === 'auto' && response.status === 204) return;
+        if (mode !== 'remember') savedControls();
+        if (mode === 'auto' && response.status === 409) return;
+        if (!response.ok) throw new Error();
+        const result = await response.json();
+        if (result.success !== true || !Number.isSafeInteger(result.user?.id) ||
+            typeof result.token !== 'string' || !result.token ||
+            (body && result.user.username !== body.username)) throw new Error();
+        if (current !== attempt || !form.isConnected || location.pathname !== '/' || localStorage.getItem(sessionKey) ||
+            (mode === 'auto' && (user.value || pass.value))) return;
+        localStorage.setItem(sessionKey, result.token);
+        location.reload();
+      } catch {
+        if (current === attempt) status.textContent = '未能登录或创建账号，请检查账号和密码。';
+      } finally {
+        if (mode !== 'auto') submit.disabled = false;
+      }
+    }
+
+    form.addEventListener('submit', event => {
+      if (!remember.checked && !submit.disabled) {
+        ++attempt;
+        return; // PilotDeck's own handler performs ordinary sign-in.
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (submit.disabled || !form.reportValidity()) return;
+      const username = user.value.trim();
+      if (confirm && (confirm.value !== pass.value || pass.value.length < 6 || username.length < 3)) {
+        status.textContent = '用户名至少 3 个字符，密码至少 6 个字符，且两次输入必须一致。';
+        return;
+      }
+      void signIn('remember', { username, password: pass.value });
+    }, true);
+    if (!confirm && !user.value && !pass.value) void signIn('auto');
   }
-  // ProtectedRoute mounts the login/setup form after the auth status request.
-  if (!window.__pilotdeckLazyCatAuthObserver) {
-    window.__pilotdeckLazyCatAuthObserver = new MutationObserver(scan);
-    window.__pilotdeckLazyCatAuthObserver.observe(document.documentElement, { childList: true, subtree: true });
-    scan();
-  }
+  const observer = new MutationObserver(scan);
+  window.__pilotdeckLazyCatLogin = observer;
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  scan();
 })();

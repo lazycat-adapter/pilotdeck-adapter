@@ -29,8 +29,8 @@ def main():
 
     print(f"PilotDeck {tag}")
     if not os.environ.get("LAZYCAT_PREVIOUS_SOURCE_REVISION"):
-        print("保留原工作区和账号，支持原密码登录，旧版懒猫 OIDC 用户可登录后设置密码。")
-        print("Existing workspaces and accounts carry over. Sign in with your current password or use your existing LazyCat OIDC account to set a password.")
+        print("首次发布独立应用，支持工作舱、原生密码登录、自动登录与懒猫网盘文件选择。")
+        print("Initial release with workspaces, native password sign-in, automatic sign-in and the LazyCat file picker.")
     lines = (release["body"] or "").splitlines()
     changes = []
     in_changes = False

@@ -1,24 +1,19 @@
 # PilotDeck 懒猫微服适配器
 
-本仓库为已有应用 `cloud.lazycat.app.pilotdeck` 构建 Linux amd64 安装包。上游是 [OpenBMB/PilotDeck](https://github.com/OpenBMB/PilotDeck)。通过共享的 [lazycat-action v1](https://github.com/lazycat-adapter/lazycat-action) 监控上游日期标签，检出对应提交，构建其网关和 Web 界面，并加入旧账户兼容模块。
+PilotDeck 是一个以WorkSpace（工作舱）为核心设计的开源智能体操作系统，面向通用场景、适用于多任务，是 Agent 时代一个真正的生产力工具。
 
-## 从商店 0.1.0 升级
+此仓库为独立应用 `cloud.lazycat.app.pilotdeck1` 构建 Linux amd64 安装包。安装后从应用首页创建个人账号，按上游引导配置模型。首次建号或登录时，表单默认勾选记住账号和密码。成功后，懒猫会在当前微服用户的应用内保存凭据，下次打开首页时自动登录。取消勾选即可仅登录本次会话。[PilotDeck 上游](https://github.com/OpenBMB/PilotDeck)
 
-在原应用上安装更新。请先用微服备份应用数据，保留 `/lzcapp/var/PilotDeck` 整个目录（包括 SQLite 的关联文件、工作区和配置）。恢复备份时应停止服务。旧版和新版使用相同的多实例设置、服务名、域名、数据挂载和会话签名密钥。新版将数据库和运行配置移到同一持久卷的 `.pilotdeck-state/` 子目录，以便上游继续保护私有配置，同时允许文件 API 访问原路径下的用户工作区。
+## 数据和网盘
 
-- **已有本地账号**可用原用户名、密码登录。
-- **旧懒猫 OIDC 账号**可在原实例的登录表单下选择「使用原懒猫 OIDC 账户登录」。验证成功后可跳过设置密码继续使用原工作区，也可为同一账户创建密码。在新设备上仍可使用旧 OIDC 入口。
-- **新实例**首次创建个人账号。创建账号或密码登录成功后，懒猫 inject 会按当前微服用户将凭据保存在应用的持久存储中。下次从应用首页打开时会自动登录。登录失败不会保存凭据。主动退出后，当前标签页停留在登录界面，可在这里清除已记住的账号。
-- 数据库使用原来的用户 ID。仅匹配原签发方和主体标识均一致的活跃账户，用户名或邮箱相同无法触发合并。[身份模块说明](image/identity/README.md) · [数据迁移与备份恢复](image/layout/README.md)
+账号数据库、会话和配置存储于应用自己的 `/lzcapp/var/state`，工作舱文件存储于 `/lzcapp/var/workspaces`。备份和恢复应涵盖两个目录，恢复前请停止服务。
 
-## 网盘和路由
+应用入口、API 和个人网盘桥均要求先登录微服。浏览器文件选择器支持从本机或网盘选取文件，也支持将 Blob 下载保存到网盘。文件桥只向当前微服的个人网盘转发 GET、HEAD、PUT。[微服文件选择器文档](https://developer.lazycat.cloud/lazycat-file-picker-auto-intercept.html)
 
-服务使用 `application.upstreams` 转发到 `pilotdeck:3001`。个人工作区、终端、文件桥和 API 都要求微服登录，因此清单未开放匿名路径。文件选择器支持保留本地选择、选择网盘文件、保存 Blob 下载。网盘桥按当前微服域名转发个人文件空间的 GET、HEAD、PUT。浏览器自身接管的 HTTP 下载和目录选择遵循上游原行为。[路由文档](https://developer.lazycat.cloud/getting-started/http-route-backend.html#step-configure-public-path) · [文件选择器文档](https://developer.lazycat.cloud/lazycat-file-picker-auto-intercept.html)
+## 构建和更新
 
-## 更新和验收
+共享工作流跟踪已发布的上游日期标签，检出固定提交，采用上游 Dockerfile 构建网关和 Web 界面，并在编译时启用原生账号登录。构建后用 Chrome 检查真实的注册和密码登录表单。通过测试的镜像先暂存，再通过开发者接口复制到懒猫镜像仓库。打包时核对源摘要和目标镜像。[更新工作流](https://github.com/lazycat-adapter/lazycat-action)
 
-仓库继承组织的 `LZC_API_TOKEN`。推送适配代码会先检查版本。默认每天北京时间 11:43 检查更新并在发现新版本后送审。可在 **Actions → Update application for LazyCat → Run workflow** 手动运行，取消勾选 **dry-run** 即正式执行。将仓库变量 `LAZYCAT_AUTO_PUBLISH` 设置为 `false` 可让定时运行只检查。
+推送适配代码只检查版本。每天北京时间 11:43 的定时任务会检查上游，发现更新后可自动送审。仓库变量 `LAZYCAT_AUTO_PUBLISH=false` 可切换为仅检查。也可在 Actions 手动运行，默认只检查，取消勾选 dry-run 后执行正式流程。新应用使用独立锁文件 `.lazycat-action.pilotdeck1.lock.yml`。
 
-正式流程用商店 0.1.0 的原始包和固定镜像摘要创建隔离测试环境，先以旧账号创建并写入工作区，再换成候选镜像，在同一个卷中验证本地和 OIDC 登录、设置密码、工作区内容以及重启后的数据。另用空卷测试首次注册。GitHub 托管 Runner 如果收到旧镜像仓库的鉴权拒绝，则改为回放从该商店版本实际生成、已脱敏的小型测试数据，测试中重新生成独立凭据。运行日志标明使用了哪种方式。成功后才将候选镜像暂存并转存到懒猫官方镜像仓库，打包时再次核对镜像摘要和版本。提交后由共享工作流记录状态和发布版本化 LPK。
-
-本机复验已构建镜像可运行 `bash scripts/test-upgrade.sh <镜像名或ID>`。该脚本需要 Docker、curl 和 OpenSSL，自动清理专用测试容器和卷。浏览器回归使用 `playwright-core` 和 Chrome，可运行 `PLAYWRIGHT_CORE=/path/to/playwright-core CHROME=/path/to/chrome node scripts/check-browser.cjs`。测试中只使用临时测试账号和文件。
+用 `python3 image/check-login.py IMAGE` 复验本地候选镜像；需要 Docker 和 Chrome。浏览器注入与网盘交互测试可用 `PLAYWRIGHT_CORE=/path/to/playwright-core CHROME=/path/to/chrome node scripts/check-browser.cjs` 运行。
