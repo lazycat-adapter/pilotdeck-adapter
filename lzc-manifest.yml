@@ -52,15 +52,21 @@ application:
             const boxDomain = String(ctx.params.boxDomain).toLowerCase();
             const method = String(ctx.request.method || "").toUpperCase();
 
+            const allowedMethod = ["GET", "HEAD", "PUT", "PROPFIND"].includes(method);
             if (
               requestHost !== appHost ||
               !appHost.endsWith("." + boxDomain) ||
-              !["GET", "HEAD", "PUT"].includes(method)
+              !allowedMethod
             ) {
               ctx.response.send(
-                ["GET", "HEAD", "PUT"].includes(method) ? 400 : 405,
+                allowedMethod ? 400 : 405,
                 "Invalid LazyCat file bridge request",
               );
+              return;
+            }
+
+            if (method === "PROPFIND" && ctx.headers.get("Depth") !== "1") {
+              ctx.response.send(400, "Folder listings require Depth: 1");
               return;
             }
 

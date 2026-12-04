@@ -1140,6 +1140,81 @@ if (!customElements.get("lzc-file-picker")) {
     return null;
   };
 
+  // The SDK selects a directory; PilotDeck uploads files using webkitRelativePath.
+  // Only request immediate children through the authenticated same-origin bridge.
+  const folderSegmentIsSafe = (name) =>
+    !!name && name !== "." && name !== ".." && !/[\/\\\x00]/.test(name);
+
+  const listFolder = async (directory, owner) => {
+    const response = await fetch(fileBridgeUrl(directory + "/"), {
+      method: "PROPFIND",
+      credentials: "same-origin",
+      redirect: "error",
+      headers: { Depth: "1", "Content-Type": "application/xml", ...(owner ? { Owner: owner } : {}) },
+      body: '<d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/></d:prop></d:propfind>',
+    });
+    if (response.status !== 207) throw new Error("PROPFIND HTTP " + response.status);
+    const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+    const multistatus = xml.documentElement;
+    if (multistatus.namespaceURI !== "DAV:" || multistatus.localName !== "multistatus")
+      throw new Error("Invalid WebDAV directory listing");
+    const children = (node, tag) => Array.from(node.children).filter(
+      el => el.namespaceURI === "DAV:" && el.localName === tag);
+    const base = new URL(rootedFileUrl("/files/home", directory + "/"), location.origin);
+    const entries = [];
+    for (const item of children(multistatus, "response")) {
+      const href = children(item, "href")[0]?.textContent;
+      if (!href) throw new Error("Missing WebDAV path");
+      const pathname = new URL(href, base).pathname.replace(/\/$/, "");
+      const segments = pathname.slice(1).split("/").map(decodeURIComponent);
+      if (!segments.every(folderSegmentIsSafe)) throw new Error("Invalid WebDAV path");
+      const parent = "/files/home" + directory;
+      const full = "/" + segments.join("/");
+      if (full === parent) continue;
+      const name = segments.pop();
+      if ("/" + segments.join("/") !== parent) throw new Error("Unexpected WebDAV child");
+      const ok = children(item, "propstat").find(propstat =>
+        /\s200(?:\s|$)/.test(children(propstat, "status")[0]?.textContent || "") &&
+        children(propstat, "prop")[0]?.getElementsByTagNameNS("DAV:", "resourcetype").length);
+      if (!ok) throw new Error("Missing WebDAV resource type");
+      entries.push({ name, directory: !!ok.getElementsByTagNameNS("DAV:", "collection").length });
+    }
+    return entries;
+  };
+
+  const createDirectoryFiles = async (stat) => {
+    if (!stat || typeof stat.filename !== "string") throw new Error("Missing selected folder");
+    if (stat.webdavUrl) {
+      const { pathname } = new URL(stat.webdavUrl, location.href);
+      if (pathname !== "/files/home" && !pathname.startsWith("/files/home/"))
+        throw new Error("Unsupported drive space");
+    }
+    const parts = stat.filename.split("/").filter(Boolean);
+    if (!parts.every(folderSegmentIsSafe)) throw new Error("Invalid selected folder");
+    const root = parts.length ? "/" + parts.join("/") : "";
+    const label = parts.at(-1) || "网盘";
+    const owner = String(stat.owner || "").trim();
+    const pending = [root];
+    const transfer = new DataTransfer();
+    while (pending.length) {
+      const directory = pending.pop();
+      for (const entry of await listFolder(directory, owner)) {
+        const path = directory + "/" + entry.name;
+        if (entry.directory) {
+          pending.push(path);
+          continue;
+        }
+        const blob = await readLazyCatFile(path, owner, fileBridgeUrl(path));
+        const file = new File([blob], entry.name, {
+          type: chooseMimeType({ blob, fileName: entry.name }),
+        });
+        Object.defineProperty(file, "webkitRelativePath", { value: label + path.slice(root.length) });
+        transfer.items.add(file);
+      }
+    }
+    return transfer.files;
+  };
+
   const createInputFiles = async (stats, input) => {
     const dataTransfer = new DataTransfer();
     const selectedStats = input.multiple ? stats : stats.slice(0, 1);
@@ -1165,7 +1240,7 @@ if (!customElements.get("lzc-file-picker")) {
   };
 
   const openLazyCatInputPicker = async (input, stats) => {
-    input.files = await createInputFiles(stats, input);
+    input.files = input.webkitdirectory ? await createDirectoryFiles(stats[0]) : await createInputFiles(stats, input);
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
   };
@@ -1190,7 +1265,9 @@ if (!customElements.get("lzc-file-picker")) {
     if (!hasLazyCatPicker()) return openNativeInput(input);
     const result = await showUnifiedPicker({
       title: TEXT.openTitle,
-      pickerProps: {
+      pickerProps: input.webkitdirectory ? {
+        type: "directory", title: TEXT.openLazyCat, choiceDirOnly: true, multiple: false,
+      } : {
         type: "file",
         title: TEXT.openLazyCat,
         multiple: !!input.multiple,
@@ -1208,9 +1285,8 @@ if (!customElements.get("lzc-file-picker")) {
 
   const shouldUseNativeFileInput = (input) =>
     STATE.hooks.bypassInputClick ||
-    extensionOwns("picker") ||
+    (extensionOwns("picker") && !input.webkitdirectory) ||
     input.type !== "file" ||
-    input.webkitdirectory ||
     !hasLazyCatPicker();
 
   const shouldUseNativeDownloadAnchor = (anchor) =>
@@ -1243,6 +1319,7 @@ if (!customElements.get("lzc-file-picker")) {
     interceptFileInput(input).catch((error) => {
       if (error?.name !== "AbortError") {
         console.error("LazyCat file input picker failed.", error);
+        if (input.webkitdirectory) window.alert("读取网盘文件夹失败，请确认目录可访问后重试。");
       }
     });
   };

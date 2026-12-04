@@ -203,6 +203,66 @@ async function browserChecks() {
     await page.getByRole('dialog').getByRole('button',{name:/local|本地/i}).click();
     await (await localDialog).setFiles({name:'native.md',mimeType:'text/markdown',buffer:Buffer.from(markdown)});
     assert.equal(await page.locator('#import-file').evaluate(el => el.files[0].name),'native.md');
+    const tree = {'/QA': ['a & 中/', 'notes.md'], '/QA/a & 中': ['notes.md']};
+    const fileContents = {'/QA/notes.md': 'root', '/QA/a & 中/notes.md': 'nested'};
+    let reads = 0, rejectRead = false;
+    await page.route(url + '/__lazycat_file_bridge/QA**', async route => {
+      const req = route.request();
+      const dirPath = decodeURIComponent(new URL(req.url()).pathname.slice('/__lazycat_file_bridge'.length)).replace(/\/$/, '');
+      assert.equal(req.headers().owner, 'alice');
+      if (req.method() === 'PROPFIND') {
+        assert.equal(req.headers().depth, '1');
+        const rows = ['', ...tree[dirPath]].map(child => {
+          const full = dirPath + '/' + child;
+          const href = '/files/home' + full.split('/').map(encodeURIComponent).join('/');
+          return '<d:response><d:href>' + href + '</d:href><d:propstat><d:prop><d:resourcetype>' +
+            (full.endsWith('/') ? '<d:collection/>' : '') + '</d:resourcetype></d:prop>' +
+            '<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>';
+        });
+        return route.fulfill({status:207,contentType:'application/xml',body:'<d:multistatus xmlns:d="DAV:">' + rows.join('') + '</d:multistatus>'});
+      }
+      assert.equal(req.method(), 'GET');
+      assert.ok(Object.hasOwn(fileContents, dirPath));
+      reads++;
+      return route.fulfill({status:rejectRead ? 403 : 200, body:fileContents[dirPath]});
+    });
+    await page.evaluate(() => {
+      const input = Object.assign(document.createElement('input'), {id:'folder',type:'file',multiple:true,webkitdirectory:true});
+      const button = Object.assign(document.createElement('button'), {textContent:'文件夹',onclick:()=>input.click()});
+      input.onchange = () => input.dataset.changes = String(Number(input.dataset.changes || 0) + 1);
+      document.body.append(input, button);
+    });
+    const folderButton = page.getByRole('button',{name:'文件夹',exact:true});
+    const chooseFolder = async () => {
+      await folderButton.click();
+      await chooser.waitFor({state:'attached',timeout:1800});
+      assert.equal(await chooser.evaluate(el=>el.type), 'directory');
+      await chooser.evaluate(el=>el.dispatchEvent(new CustomEvent('submit',{detail:[[{filename:'/QA',basename:'QA',owner:'alice',type:'directory'}],'cloud']})));
+    };
+    await chooseFolder();
+    const folder = page.locator('#folder');
+    await page.waitForFunction(()=>document.querySelector('#folder').dataset.changes === '1');
+    assert.deepEqual((await folder.evaluate(el=>Promise.all(Array.from(el.files,async file=>[file.webkitRelativePath,await file.text()])))).sort(),
+      [['QA/a & 中/notes.md','nested'],['QA/notes.md','root']]);
+    assert.equal(reads, 2);
+    rejectRead = true;
+    const failed = page.waitForEvent('dialog');
+    await chooseFolder();
+    await (await failed).accept();
+    assert.equal(await folder.getAttribute('data-changes'),'1');
+    await folderButton.click();
+    await page.keyboard.press('Escape');
+    assert.equal(await folder.getAttribute('data-changes'),'1');
+    const localFolder = path.join(temp,'native-folder');
+    fs.mkdirSync(localFolder);
+    fs.writeFileSync(path.join(localFolder,'from-local.txt'),'local');
+    await folderButton.click();
+    const localFolderDialog = page.waitForEvent('filechooser');
+    await page.getByRole('dialog').getByRole('button',{name:/local|本地/i}).click();
+    await (await localFolderDialog).setFiles(localFolder);
+    await page.waitForFunction(()=>document.querySelector('#folder').dataset.changes === '2');
+    assert.equal(await folder.evaluate(el=>el.files[0].webkitRelativePath), 'native-folder/from-local.txt');
+    console.log('PASS directory chooser, nested duplicate names, cloud bytes, read failure, cancellation and native folder.');
     assert.deepEqual(errors,[]);
     console.log('PASS Chrome native registration, opt-out, failed login, logout, remembered login, identity mismatch, cloud read/write and local file selection.');
   } finally {

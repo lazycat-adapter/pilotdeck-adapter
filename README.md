@@ -8,7 +8,7 @@ PilotDeck 是一个以WorkSpace（工作舱）为核心设计的开源智能体�
 
 账号数据库、会话和配置存储于应用自己的 `/lzcapp/var/state`，工作舱文件存储于 `/lzcapp/var/workspaces`。备份和恢复应涵盖两个目录，恢复前请停止服务。
 
-应用入口、API 和个人网盘桥均要求先登录微服。浏览器文件选择器支持从本机或网盘选取文件，也支持将 Blob 下载保存到网盘。文件桥只向当前微服的个人网盘转发 GET、HEAD、PUT。[微服文件选择器文档](https://developer.lazycat.cloud/lazycat-file-picker-auto-intercept.html)
+应用入口、API 和个人网盘桥均要求先登录微服。浏览器文件选择器支持从本机或网盘选取文件，也支持将 Blob 下载保存到网盘。在聊天框点「＋ → 文件夹」可选择网盘或本机目录。导入时保留目录名和子目录层级，空目录不会生成附件。文件桥向当前微服的个人网盘转发 GET、HEAD、PUT，同时允许用 Depth 为 1 的 PROPFIND 列出选中目录的直接子项。[微服文件选择器文档](https://developer.lazycat.cloud/lazycat-file-picker-auto-intercept.html)
 
 ## 构建和更新
 
