@@ -1,5 +1,5 @@
 package: cloud.lazycat.app.pilotdeck1
-version: 2026.11.26
+version: 2026.12.4
 name: PilotDeck
 description: PilotDeck 是一个以WorkSpace（工作舱）为核心设计的开源智能体操作系统，面向通用场景、适用于多任务，是 Agent 时代一个真正的生产力工具。
 author: OpenBMB

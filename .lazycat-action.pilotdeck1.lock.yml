@@ -1,25 +1,26 @@
 version: 2
 source:
     kind: git
-    version: 2026.11.26
-    ref: refs/tags/v2026.11.26
-    revision: a68323c2170489aef2394869ac823c35c1d3e9d7
-    tag: v2026.11.26
-fingerprint: sha256:f3130d09dd8ccd1d003f8586b2406fd0e1c514f25cd33c0148abf2afb0d04c4c
-status: submitted
+    version: 2026.12.4
+    ref: refs/tags/v2026.12.04
+    revision: 8492d17be5e497c9dc11b4b57191fa3448eb5984
+    tag: v2026.12.04
+fingerprint: sha256:76d5d3c73fe1fc11fe63f06f23721a4c8c44c464a255a9bf20a8754c9ce3c927
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-f3130d09dd8c:24h@sha256:1564938aca91c5110fce3da1c7c37f6bfb49ecf8c79c887a802fc99c6380024b
-      source_digest: sha256:1564938aca91c5110fce3da1c7c37f6bfb49ecf8c79c887a802fc99c6380024b
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-f3130d09dd8c:dbcbc5000dd3a5e4
+      source_ref: ttl.sh/lazycat-pilotdeck1-76d5d3c73fe1:24h@sha256:ee6e6990607b19c135638d5639add438de6d0fad145f3893fad000d5b892bec3
+      source_digest: sha256:ee6e6990607b19c135638d5639add438de6d0fad145f3893fad000d5b892bec3
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-76d5d3c73fe1:f22d766bd87bc7ea
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.11.26
-    lpk_sha256: 45026e9c21ca4f7965143f0de965df17b4ec982797b9deae41dee472c6a95a06
+    version: 2026.12.4
+    lpk_sha256: 11c5cea31f98fdc89f33e048dd731c0bbc052d07a304b474dd2808323f7b0bee
     changelog: |-
-        修复聊天框「文件夹」入口，支持选择懒猫网盘或本机目录，导入时保留子目录和同名附件。
-        Folder attachments can now be imported from LazyCat Drive or a local folder while preserving nested paths and duplicate filenames.
-packaged_at: 2026-12-04T02:09:44.555572Z
+        PilotDeck v2026.12.04
+        - fix(ui): hide echoed queue provisional messages
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.04
+packaged_at: 2026-12-05T12:54:00.155888736Z
 reviews:
     - id: 24734
       source:
