@@ -6,7 +6,7 @@ source:
     revision: c72b76d75550dca64f2f25b82f02d2d6d38e6bb1
     tag: v2026.12.11
 fingerprint: sha256:d05aa6bed0c2b926df9d524ef04964a3d7fac75b79aa36bfe8ed848400bbbb13
-status: packaged
+status: submitted
 images:
     - id: pilotdeck
       source_ref: ttl.sh/lazycat-pilotdeck1-d05aa6bed0c2:24h@sha256:0b47c12d0f1fb44236f9e3edc876bc5e25bd6bf09ce069503b7843be61490783
@@ -52,3 +52,17 @@ reviews:
       created_at: 2026-12-05T12:54:19.992Z
       submitted_at: 2026-12-05T12:54:20.14005669Z
       checked_at: 2026-12-07T14:14:50.615743657Z
+    - id: 25241
+      source:
+        kind: git
+        version: 2026.12.11
+        ref: refs/tags/v2026.12.11
+        revision: c72b76d75550dca64f2f25b82f02d2d6d38e6bb1
+        tag: v2026.12.11
+      fingerprint: sha256:d05aa6bed0c2b926df9d524ef04964a3d7fac75b79aa36bfe8ed848400bbbb13
+      application_version: 2026.12.11
+      lpk_sha256: d8729047eb6f6b62a3eae3726f50186b31fd5cf23e9576a58f6775e8fbb58c43
+      status: waiting
+      created_at: 2026-12-11T20:17:38.462Z
+      submitted_at: 2026-12-11T20:17:38.597929628Z
+      checked_at: 2026-12-11T20:17:38.597930231Z
