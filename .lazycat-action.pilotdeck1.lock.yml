@@ -1,26 +1,26 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.4
-    ref: refs/tags/v2026.12.04
-    revision: 8492d17be5e497c9dc11b4b57191fa3448eb5984
-    tag: v2026.12.04
-fingerprint: sha256:76d5d3c73fe1fc11fe63f06f23721a4c8c44c464a255a9bf20a8754c9ce3c927
-status: submitted
+    version: 2026.12.11
+    ref: refs/tags/v2026.12.11
+    revision: c72b76d75550dca64f2f25b82f02d2d6d38e6bb1
+    tag: v2026.12.11
+fingerprint: sha256:d05aa6bed0c2b926df9d524ef04964a3d7fac75b79aa36bfe8ed848400bbbb13
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-76d5d3c73fe1:24h@sha256:ee6e6990607b19c135638d5639add438de6d0fad145f3893fad000d5b892bec3
-      source_digest: sha256:ee6e6990607b19c135638d5639add438de6d0fad145f3893fad000d5b892bec3
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-76d5d3c73fe1:f22d766bd87bc7ea
+      source_ref: ttl.sh/lazycat-pilotdeck1-d05aa6bed0c2:24h@sha256:0b47c12d0f1fb44236f9e3edc876bc5e25bd6bf09ce069503b7843be61490783
+      source_digest: sha256:0b47c12d0f1fb44236f9e3edc876bc5e25bd6bf09ce069503b7843be61490783
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-d05aa6bed0c2:c91836882bcda5e7
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.4
-    lpk_sha256: 11c5cea31f98fdc89f33e048dd731c0bbc052d07a304b474dd2808323f7b0bee
+    version: 2026.12.11
+    lpk_sha256: d8729047eb6f6b62a3eae3726f50186b31fd5cf23e9576a58f6775e8fbb58c43
     changelog: |-
-        PilotDeck v2026.12.04
-        - fix(ui): hide echoed queue provisional messages
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.04
-packaged_at: 2026-12-05T12:54:00.155888736Z
+        PilotDeck v2026.12.11
+        - feat(context): recover original transcript after compaction
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.11
+packaged_at: 2026-12-11T20:17:19.797181669Z
 reviews:
     - id: 24734
       source:
