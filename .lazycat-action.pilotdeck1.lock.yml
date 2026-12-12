@@ -1,26 +1,27 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.11
-    ref: refs/tags/v2026.12.11
-    revision: c72b76d75550dca64f2f25b82f02d2d6d38e6bb1
-    tag: v2026.12.11
-fingerprint: sha256:d05aa6bed0c2b926df9d524ef04964a3d7fac75b79aa36bfe8ed848400bbbb13
-status: submitted
+    version: 2026.12.12
+    ref: refs/tags/v2026.12.12-r2
+    revision: d91c562277c7fe139939b50cea1ea0d5309f2fd5
+    tag: v2026.12.12-r2
+fingerprint: sha256:7b53a908eccdf693e5b1b07572dd5e414b5ca81610b39df4b89a864c2db8b943
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-d05aa6bed0c2:24h@sha256:0b47c12d0f1fb44236f9e3edc876bc5e25bd6bf09ce069503b7843be61490783
-      source_digest: sha256:0b47c12d0f1fb44236f9e3edc876bc5e25bd6bf09ce069503b7843be61490783
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-d05aa6bed0c2:c91836882bcda5e7
+      source_ref: ttl.sh/lazycat-pilotdeck1-7b53a908eccd:24h@sha256:8ece97ffc2cc4c753bcf62ed7305d772e4835dea5919896767dbc36160993875
+      source_digest: sha256:8ece97ffc2cc4c753bcf62ed7305d772e4835dea5919896767dbc36160993875
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-7b53a908eccd:ef615ae5b257a2c3
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.11
-    lpk_sha256: d8729047eb6f6b62a3eae3726f50186b31fd5cf23e9576a58f6775e8fbb58c43
+    version: 2026.12.12
+    lpk_sha256: e2b4f1d50bcc3a519e93b459fcc3427a517f481cb2c0f508f9c72d8d7bd991ba
     changelog: |-
-        PilotDeck v2026.12.11
-        - feat(context): recover original transcript after compaction
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.11
-packaged_at: 2026-12-11T20:17:19.797181669Z
+        PilotDeck v2026.12.12-r2
+        - feat(desktop): add Pico, an optional companion for live task progress
+        - feat(brand): bring Pico to PilotDeck icons and theme-aware wordmarks
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.12-r2
+packaged_at: 2026-12-12T19:06:15.878607684Z
 reviews:
     - id: 24734
       source:
