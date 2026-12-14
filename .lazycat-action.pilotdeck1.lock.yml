@@ -1,27 +1,31 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.12
-    ref: refs/tags/v2026.12.12-r2
-    revision: d91c562277c7fe139939b50cea1ea0d5309f2fd5
-    tag: v2026.12.12-r2
-fingerprint: sha256:7b53a908eccdf693e5b1b07572dd5e414b5ca81610b39df4b89a864c2db8b943
-status: submitted
+    version: 2026.12.14
+    ref: refs/tags/v2026.12.14
+    revision: 79ec8d6d4e93da8e68b8e6583748423c7efb277f
+    tag: v2026.12.14
+fingerprint: sha256:f311fb5f1e60eef7f2a92bddce3b150f7dbe060c6bd3d47b2297870a2775fed8
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-7b53a908eccd:24h@sha256:8ece97ffc2cc4c753bcf62ed7305d772e4835dea5919896767dbc36160993875
-      source_digest: sha256:8ece97ffc2cc4c753bcf62ed7305d772e4835dea5919896767dbc36160993875
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-7b53a908eccd:ef615ae5b257a2c3
+      source_ref: ttl.sh/lazycat-pilotdeck1-f311fb5f1e60:24h@sha256:3f0e9b3a0b5e1331e20b161d844ffb5eb2891befc89c2166a8b8248de5be7f5e
+      source_digest: sha256:3f0e9b3a0b5e1331e20b161d844ffb5eb2891befc89c2166a8b8248de5be7f5e
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-f311fb5f1e60:c9e29ea227874840
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.12
-    lpk_sha256: e2b4f1d50bcc3a519e93b459fcc3427a517f481cb2c0f508f9c72d8d7bd991ba
+    version: 2026.12.14
+    lpk_sha256: d0ef5fd8725c752b44749f9ed126ef29f1a8140c2cf472315cd40d53345aca5e
     changelog: |-
-        PilotDeck v2026.12.12-r2
+        PilotDeck v2026.12.14
         - feat(desktop): add Pico, an optional companion for live task progress
         - feat(brand): bring Pico to PilotDeck icons and theme-aware wordmarks
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.12-r2
-packaged_at: 2026-12-12T19:06:15.878607684Z
+        - fix: refresh desktop and web icons after PilotDeck upgrades
+        - fix(cron): prevent scheduled notifications from replaying after restart or task deletion
+        - Stabilize macOS releases and reduce duplicate desktop CI checks
+        - fix(ci): retry transient OBS upload failures
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.14
+packaged_at: 2026-12-14T20:11:07.569854311Z
 reviews:
     - id: 24734
       source:
@@ -78,7 +82,8 @@ reviews:
       fingerprint: sha256:7b53a908eccdf693e5b1b07572dd5e414b5ca81610b39df4b89a864c2db8b943
       application_version: 2026.12.12
       lpk_sha256: e2b4f1d50bcc3a519e93b459fcc3427a517f481cb2c0f508f9c72d8d7bd991ba
-      status: waiting
+      status: rejected
+      reason: 重启应用后 回到原来的会话无法继续对话，上传文件也失败
       created_at: 2026-12-12T19:06:42.09Z
       submitted_at: 2026-12-12T19:06:42.443399965Z
-      checked_at: 2026-12-12T19:06:42.443400626Z
+      checked_at: 2026-12-14T20:01:07.470534749Z
