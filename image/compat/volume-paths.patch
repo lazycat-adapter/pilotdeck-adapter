@@ -1,6 +1,220 @@
+diff --git a/ui/server/index.js b/ui/server/index.js
+index d44acd4..a8ab4cb 100755
+--- a/ui/server/index.js
++++ b/ui/server/index.js
+@@ -1119,7 +1119,12 @@ app.post('/api/projects/create', authenticateToken, async (req, res) => {
+             return res.status(400).json({ error: 'Project path is required' });
+         }
+ 
+-        const project = await addProjectManually(projectPath.trim());
++        const validation = await validateWorkspacePath(projectPath.trim());
++        if (!validation.valid) {
++            return res.status(400).json({ error: validation.error || 'Invalid workspace path' });
++        }
++
++        const project = await addProjectManually(validation.resolvedPath);
+         res.json({ success: true, project });
+     } catch (error) {
+         console.error('Error creating project:', error);
+@@ -1475,17 +1480,32 @@ app.get('/api/browse-filesystem', authenticateToken, async (req, res) => {
+             });
+         }
+ 
++        let resolvedWorkspaceRoot = path.resolve(defaultRoot);
++        try {
++            resolvedWorkspaceRoot = await fsPromises.realpath(defaultRoot);
++        } catch (error) {
++            // Use default root as-is if realpath fails
++        }
++
+         let targetPath = dirPath ? expandWorkspacePath(dirPath) : defaultRoot;
++        if (targetPath && !path.isAbsolute(targetPath)) {
++            targetPath = path.resolve(defaultRoot, targetPath);
++        }
+ 
+         // Resolve and normalize the path
+         targetPath = path.resolve(targetPath);
+ 
+-        // Browsing a directory is read-only — we only list its children.
+-        // The actual workspace-selection validation happens in the
+-        // create-workspace / clone-progress endpoints, so we don't gate
+-        // browsing with validateWorkspacePath (which would block navigating
+-        // through forbidden directories like "/" to reach valid children).
+-        const resolvedPath = targetPath;
++        // Keep folder browsing within the persistent WORKSPACES_ROOT volume.
++        let resolvedPath = targetPath;
++        try {
++            resolvedPath = await fsPromises.realpath(targetPath);
++        } catch (error) {
++            // Fallback to normalized targetPath when realpath fails
++        }
++        const relToRoot = path.relative(resolvedWorkspaceRoot, resolvedPath);
++        if (relToRoot.startsWith('..') || path.isAbsolute(relToRoot)) {
++            resolvedPath = resolvedWorkspaceRoot;
++        }
+ 
+         // Security check - ensure path is accessible
+         try {
+@@ -1503,12 +1523,6 @@ app.get('/api/browse-filesystem', authenticateToken, async (req, res) => {
+ 
+         // Add common directories if browsing home directory
+         const suggestions = [];
+-        let resolvedWorkspaceRoot = defaultRoot;
+-        try {
+-            resolvedWorkspaceRoot = await fsPromises.realpath(defaultRoot);
+-        } catch (error) {
+-            // Use default root as-is if realpath fails
+-        }
+         if (resolvedPath === resolvedWorkspaceRoot) {
+             const commonDirs = ['Desktop', 'Documents', 'Projects', 'Development', 'Dev', 'Code', 'workspace'];
+             const existingCommon = directories.filter(dir => commonDirs.includes(dir.name));
+diff --git a/ui/server/projects.js b/ui/server/projects.js
+index 591628e..566e492 100755
+--- a/ui/server/projects.js
++++ b/ui/server/projects.js
+@@ -467,7 +467,11 @@ async function addProjectManually(projectPath, _displayName = null) {
+     if (!projectPath) {
+         throw new Error('projectPath is required');
+     }
+-    const absolute = path.resolve(projectPath);
++    const trimmedPath = typeof projectPath === 'string' ? projectPath.trim() : '';
++    const workspacesRoot = process.env.WORKSPACES_ROOT || os.homedir();
++    const absolute = trimmedPath && !path.isAbsolute(trimmedPath)
++        ? path.resolve(workspacesRoot, trimmedPath)
++        : path.resolve(trimmedPath);
+     const pilotHome = resolvePilotHome(process.env);
+     const name = await allocateProjectIdForPath(absolute, pilotHome);
+     rememberProjectDirectory(name, absolute);
+diff --git a/ui/server/routes/onboarding.js b/ui/server/routes/onboarding.js
+index 0b69bbb..e276a99 100644
+--- a/ui/server/routes/onboarding.js
++++ b/ui/server/routes/onboarding.js
+@@ -506,7 +506,7 @@ router.post('/workspaces', async (req, res) => {
+   const { validateWorkspacePath, cloneGitHubRepository } = await import('./projects.js');
+   const type = text(req.body?.type);
+   const requestedPath = text(req.body?.path);
+-  if (!hasOnlyKeys(req.body, ['type', 'path', 'githubUrl', 'modelConfigurationId']) || !['existing', 'new'].includes(type) || !requestedPath || !path.isAbsolute(requestedPath)) return apiError(res, 400, 'INVALID_REQUEST', 'type and an absolute path are required.');
++  if (!hasOnlyKeys(req.body, ['type', 'path', 'githubUrl', 'modelConfigurationId']) || !['existing', 'new'].includes(type) || !requestedPath) return apiError(res, 400, 'INVALID_REQUEST', 'type and path are required.');
+   if (type === 'existing' && req.body?.githubUrl != null) return apiError(res, 400, 'INVALID_REQUEST', 'githubUrl is only valid for new workspaces.');
+   let cloneUrl = null;
+   if (type === 'new' && Object.hasOwn(req.body || {}, 'githubUrl') && req.body.githubUrl !== null) {
+diff --git a/ui/server/routes/projects.js b/ui/server/routes/projects.js
+index fb1d04f..3221293 100644
+--- a/ui/server/routes/projects.js
++++ b/ui/server/routes/projects.js
+@@ -16,7 +16,7 @@ import {
+   applyWorkCycle,
+   archiveWorkCycle,
+ } from '../discovery-plans.js';
+-import { normalizePathForComparison } from '../utils/pathSafety.js';
++import { isPathInsideOrEqual, normalizePathForComparison } from '../utils/pathSafety.js';
+ import { isVirtualProjectPath, resolvePilotHome } from '../utils/pilotPaths.js';
+ 
+ const router = express.Router();
+@@ -88,10 +88,25 @@ function isForbiddenWorkspacePath(inputPath) {
+  * @param {string} requestedPath - The path to validate
+  * @returns {Promise<{valid: boolean, resolvedPath?: string, error?: string}>}
+  */
++function resolveWorkspaceInputPath(requestedPath) {
++  const trimmed = typeof requestedPath === 'string' ? requestedPath.trim() : '';
++  const root = process.env.WORKSPACES_ROOT || WORKSPACES_ROOT;
++  if (!trimmed || trimmed === '~') {
++    return path.resolve(root);
++  }
++  if (trimmed.startsWith('~/') || trimmed.startsWith('~\\')) {
++    return path.resolve(root, trimmed.slice(2));
++  }
++  if (!path.isAbsolute(trimmed)) {
++    return path.resolve(root, trimmed);
++  }
++  return path.resolve(trimmed);
++}
++
+ export async function validateWorkspacePath(requestedPath) {
+   try {
+-    // Resolve to absolute path
+-    let absolutePath = path.resolve(requestedPath);
++    // Resolve relative and tilde paths against WORKSPACES_ROOT instead of process.cwd().
++    let absolutePath = resolveWorkspaceInputPath(requestedPath);
+ 
+     // Reject system-critical directories and descendants.
+     if (isForbiddenWorkspacePath(absolutePath)) {
+@@ -109,20 +124,22 @@ export async function validateWorkspacePath(requestedPath) {
+       realPath = await fs.realpath(absolutePath);
+     } catch (error) {
+       if (error.code === 'ENOENT') {
+-        // Path doesn't exist yet - check parent directory
+-        let parentPath = path.dirname(absolutePath);
+-        try {
+-          const parentRealPath = await fs.realpath(parentPath);
+-
+-          // Reconstruct the full path with real parent
+-          realPath = path.join(parentRealPath, path.basename(absolutePath));
+-        } catch (parentError) {
+-          if (parentError.code === 'ENOENT') {
+-            // Parent doesn't exist either - use the absolute path as-is
+-            // We'll validate it's within allowed root
+-            realPath = absolutePath;
+-          } else {
+-            throw parentError;
++        // Walk up to the nearest existing ancestor so symlinked parents are resolved.
++        let probe = path.dirname(absolutePath);
++        const tail = [path.basename(absolutePath)];
++        realPath = absolutePath;
++        while (probe && probe !== path.dirname(probe)) {
++          try {
++            const ancestorRealPath = await fs.realpath(probe);
++            realPath = path.join(ancestorRealPath, ...tail);
++            break;
++          } catch (ancestorError) {
++            if (ancestorError.code === 'ENOENT') {
++              tail.unshift(path.basename(probe));
++              probe = path.dirname(probe);
++            } else {
++              throw ancestorError;
++            }
+           }
+         }
+       } else {
+@@ -138,6 +155,24 @@ export async function validateWorkspacePath(requestedPath) {
+       };
+     }
+ 
++    // Require workspaces to reside in a subdirectory of the persistent WORKSPACES_ROOT.
++    const configuredRoot = path.resolve(process.env.WORKSPACES_ROOT || WORKSPACES_ROOT);
++    let realWorkspacesRoot = configuredRoot;
++    try {
++      realWorkspacesRoot = await fs.realpath(configuredRoot);
++    } catch {
++      // Keep configuredRoot if it cannot be resolved yet.
++    }
++    if (
++      !isPathInsideOrEqual(realWorkspacesRoot, realPath) ||
++      normalizePathForComparison(realPath) === normalizePathForComparison(realWorkspacesRoot)
++    ) {
++      return {
++        valid: false,
++        error: `Workspace path must be a subdirectory inside ${configuredRoot} so files and sessions persist across restarts`
++      };
++    }
++
+     // Additional symlink check for existing paths
+     try {
+       await fs.access(absolutePath);
+diff --git a/ui/server/services/pilotdeckConfig.js b/ui/server/services/pilotdeckConfig.js
+index 8e6917f..79f88f8 100644
 --- a/ui/server/services/pilotdeckConfig.js
 +++ b/ui/server/services/pilotdeckConfig.js
-@@ -749,6 +749,10 @@
+@@ -143,7 +143,7 @@ export function buildDefaultPilotDeckConfig() {
+         apiTimeoutMs: 120000,
+         logRetentionDays: 7,
+         databasePath: path.join(PILOT_HOME_DIR, 'auth.db'),
+-        workspacesRoot: os.homedir(),
++        workspacesRoot: process.env.WORKSPACES_ROOT || '/workspace',
+         generalWorkspaceDirectory: '',
+       },
+       officePreview: {
+@@ -749,6 +749,10 @@ export function buildRuntimeEnv(config) {
      }
    }
  

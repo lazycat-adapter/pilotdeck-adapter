@@ -118,7 +118,7 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - curl -fsS http://127.0.0.1:3001/health >/dev/null || exit 1
+        - curl -fsS http://127.0.0.1:3001/health >/dev/null && curl -sS -o /dev/null http://127.0.0.1:18789/ || exit 1
       start_period: 60s
       interval: 30s
       timeout: 5s
