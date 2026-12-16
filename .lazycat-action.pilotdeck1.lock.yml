@@ -1,31 +1,26 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.14
-    ref: refs/tags/v2026.12.14
-    revision: 79ec8d6d4e93da8e68b8e6583748423c7efb277f
-    tag: v2026.12.14
-fingerprint: sha256:f311fb5f1e60eef7f2a92bddce3b150f7dbe060c6bd3d47b2297870a2775fed8
-status: submitted
+    version: 2026.12.15
+    ref: refs/tags/v2026.12.15
+    revision: 5b8fbbb7d923cbb9ddb6179ed6df9116f4e2d029
+    tag: v2026.12.15
+fingerprint: sha256:9b59ff41c3007cf2ea328010671bcf8eb0002f6b947d66a87c81744e5382e830
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-f311fb5f1e60:24h@sha256:3f0e9b3a0b5e1331e20b161d844ffb5eb2891befc89c2166a8b8248de5be7f5e
-      source_digest: sha256:3f0e9b3a0b5e1331e20b161d844ffb5eb2891befc89c2166a8b8248de5be7f5e
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-f311fb5f1e60:c9e29ea227874840
+      source_ref: ttl.sh/lazycat-pilotdeck1-9b59ff41c300:24h@sha256:bc87434d48150490cfb7a482a5ae79c19cc2d7ee89da99c975ea0d352bcbc723
+      source_digest: sha256:bc87434d48150490cfb7a482a5ae79c19cc2d7ee89da99c975ea0d352bcbc723
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-9b59ff41c300:d9a4e3215b878637
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.14
-    lpk_sha256: d0ef5fd8725c752b44749f9ed126ef29f1a8140c2cf472315cd40d53345aca5e
+    version: 2026.12.15
+    lpk_sha256: 72043de2d472c95c7af704a0795c4bc0cc0b17538052864f9c18a242e77a7a6d
     changelog: |-
-        PilotDeck v2026.12.14
-        - feat(desktop): add Pico, an optional companion for live task progress
-        - feat(brand): bring Pico to PilotDeck icons and theme-aware wordmarks
-        - fix: refresh desktop and web icons after PilotDeck upgrades
-        - fix(cron): prevent scheduled notifications from replaying after restart or task deletion
-        - Stabilize macOS releases and reduce duplicate desktop CI checks
-        - fix(ci): retry transient OBS upload failures
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.14
-packaged_at: 2026-12-14T20:11:07.569854311Z
+        PilotDeck v2026.12.15
+        - perf(gateway): reduce startup and first-message latency
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.15
+packaged_at: 2026-12-16T00:00:29.24620889Z
 reviews:
     - id: 24734
       source:
@@ -97,7 +92,7 @@ reviews:
       fingerprint: sha256:f311fb5f1e60eef7f2a92bddce3b150f7dbe060c6bd3d47b2297870a2775fed8
       application_version: 2026.12.14
       lpk_sha256: d0ef5fd8725c752b44749f9ed126ef29f1a8140c2cf472315cd40d53345aca5e
-      status: waiting
+      status: canceled
       created_at: 2026-12-14T20:11:29.019Z
       submitted_at: 2026-12-14T20:11:29.153521601Z
-      checked_at: 2026-12-14T20:11:29.153522281Z
+      checked_at: 2026-12-15T23:50:33.521753009Z
