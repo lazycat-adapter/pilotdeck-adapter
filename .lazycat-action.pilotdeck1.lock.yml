@@ -1,26 +1,27 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.15
-    ref: refs/tags/v2026.12.15
-    revision: 5b8fbbb7d923cbb9ddb6179ed6df9116f4e2d029
-    tag: v2026.12.15
-fingerprint: sha256:9b59ff41c3007cf2ea328010671bcf8eb0002f6b947d66a87c81744e5382e830
-status: submitted
+    version: 2026.12.16
+    ref: refs/tags/v2026.12.16
+    revision: b031b2a5599ad3a6a04600a4636efd4d4955b7a2
+    tag: v2026.12.16
+fingerprint: sha256:f622cf8ad02894d7808dfddca4803fe84214573597b6a97a8750975137de4cb5
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-9b59ff41c300:24h@sha256:bc87434d48150490cfb7a482a5ae79c19cc2d7ee89da99c975ea0d352bcbc723
-      source_digest: sha256:bc87434d48150490cfb7a482a5ae79c19cc2d7ee89da99c975ea0d352bcbc723
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-9b59ff41c300:d9a4e3215b878637
+      source_ref: ttl.sh/lazycat-pilotdeck1-f622cf8ad028:24h@sha256:caa63ebfe5b0f18906e82d8c5d66cb0f33255aebaf000fbe3494a8595add2a7a
+      source_digest: sha256:caa63ebfe5b0f18906e82d8c5d66cb0f33255aebaf000fbe3494a8595add2a7a
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-f622cf8ad028:9ef9afeb2603e8ae
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.15
-    lpk_sha256: 72043de2d472c95c7af704a0795c4bc0cc0b17538052864f9c18a242e77a7a6d
+    version: 2026.12.16
+    lpk_sha256: cd8d36d5aa2a7cea8230998980b886ddd281c0e37447053a8471194c23bd085c
     changelog: |-
-        PilotDeck v2026.12.15
-        - perf(gateway): reduce startup and first-message latency
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.15
-packaged_at: 2026-12-16T00:00:29.24620889Z
+        PilotDeck v2026.12.16
+        - fix(ssh): keep Linux workspaces responsive during bulk transfers and reconnects
+        - fix(ssh): keep large workspaces usable and stop remote turns across disconnects
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.16
+packaged_at: 2026-12-16T15:04:05.346566373Z
 reviews:
     - id: 24734
       source:
