@@ -1,27 +1,26 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.16
-    ref: refs/tags/v2026.12.16
-    revision: b031b2a5599ad3a6a04600a4636efd4d4955b7a2
-    tag: v2026.12.16
-fingerprint: sha256:f622cf8ad02894d7808dfddca4803fe84214573597b6a97a8750975137de4cb5
-status: submitted
+    version: 2026.12.17
+    ref: refs/tags/v2026.12.17
+    revision: f3a3f9ac16471854d53e362a728dc4125198cc6f
+    tag: v2026.12.17
+fingerprint: sha256:7d5dc84990ac5804816bb013eca1a92c55e192e419b6c503b3d43ba7cba6fe58
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-f622cf8ad028:24h@sha256:caa63ebfe5b0f18906e82d8c5d66cb0f33255aebaf000fbe3494a8595add2a7a
-      source_digest: sha256:caa63ebfe5b0f18906e82d8c5d66cb0f33255aebaf000fbe3494a8595add2a7a
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-f622cf8ad028:9ef9afeb2603e8ae
+      source_ref: ttl.sh/lazycat-pilotdeck1-7d5dc84990ac:24h@sha256:2e48e22e33e19220087dfdf340d2598d125699eb47289670fe98f8260e165c47
+      source_digest: sha256:2e48e22e33e19220087dfdf340d2598d125699eb47289670fe98f8260e165c47
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-7d5dc84990ac:ba3f854c7e9ee104
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.16
-    lpk_sha256: cd8d36d5aa2a7cea8230998980b886ddd281c0e37447053a8471194c23bd085c
+    version: 2026.12.17
+    lpk_sha256: b4b2e94eab111dd06d262bad95c965ee68e6d6a6633aa604be0b8842a70e08bb
     changelog: |-
-        PilotDeck v2026.12.16
-        - fix(ssh): keep Linux workspaces responsive during bulk transfers and reconnects
-        - fix(ssh): keep large workspaces usable and stop remote turns across disconnects
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.16
-packaged_at: 2026-12-16T15:04:05.346566373Z
+        PilotDeck v2026.12.17
+        - feat(ssh): group port forwarding, status checks and reconnect in the connection menu
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.17
+packaged_at: 2026-12-17T04:10:35.362485323Z
 reviews:
     - id: 24734
       source:
@@ -107,10 +106,11 @@ reviews:
       fingerprint: sha256:9b59ff41c3007cf2ea328010671bcf8eb0002f6b947d66a87c81744e5382e830
       application_version: 2026.12.15
       lpk_sha256: 72043de2d472c95c7af704a0795c4bc0cc0b17538052864f9c18a242e77a7a6d
-      status: waiting
+      status: canceled
+      reason: 开发者提交新的审核，系统自动取消旧审核
       created_at: 2026-12-16T00:00:48.793Z
       submitted_at: 2026-12-16T00:00:48.908961496Z
-      checked_at: 2026-12-16T00:00:48.908962197Z
+      checked_at: 2026-12-17T03:59:51.299825836Z
     - id: 25546
       source:
         kind: git
@@ -121,7 +121,7 @@ reviews:
       fingerprint: sha256:f622cf8ad02894d7808dfddca4803fe84214573597b6a97a8750975137de4cb5
       application_version: 2026.12.16
       lpk_sha256: cd8d36d5aa2a7cea8230998980b886ddd281c0e37447053a8471194c23bd085c
-      status: waiting
+      status: approved
       created_at: 2026-12-16T15:04:36.272Z
       submitted_at: 2026-12-16T15:04:36.392959193Z
-      checked_at: 2026-12-16T15:04:36.392959784Z
+      checked_at: 2026-12-17T03:59:51.682432908Z
