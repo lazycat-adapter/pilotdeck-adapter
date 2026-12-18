@@ -1,26 +1,26 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.17
-    ref: refs/tags/v2026.12.17
-    revision: f3a3f9ac16471854d53e362a728dc4125198cc6f
-    tag: v2026.12.17
-fingerprint: sha256:7d5dc84990ac5804816bb013eca1a92c55e192e419b6c503b3d43ba7cba6fe58
-status: submitted
+    version: 2026.12.18
+    ref: refs/tags/v2026.12.18
+    revision: 10091d07309461e4f8ac734b2b46db23518ae41d
+    tag: v2026.12.18
+fingerprint: sha256:1f1e2db3cea0b37a3b7039a08b8cdf1f95e312ec59dff6e6f7183fe4ece87de4
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-7d5dc84990ac:24h@sha256:2e48e22e33e19220087dfdf340d2598d125699eb47289670fe98f8260e165c47
-      source_digest: sha256:2e48e22e33e19220087dfdf340d2598d125699eb47289670fe98f8260e165c47
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-7d5dc84990ac:ba3f854c7e9ee104
+      source_ref: ttl.sh/lazycat-pilotdeck1-1f1e2db3cea0:24h@sha256:b913e600e259db582e80bf4ff1364065a96cd72e8b83c9d32a87c7a0fcedd5a4
+      source_digest: sha256:b913e600e259db582e80bf4ff1364065a96cd72e8b83c9d32a87c7a0fcedd5a4
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-1f1e2db3cea0:96439123c2959888
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.17
-    lpk_sha256: b4b2e94eab111dd06d262bad95c965ee68e6d6a6633aa604be0b8842a70e08bb
+    version: 2026.12.18
+    lpk_sha256: 8ed5c06f91e74e27533163be7373447142f814338a4554f68e911138a4f7524c
     changelog: |-
-        PilotDeck v2026.12.17
-        - feat(ssh): group port forwarding, status checks and reconnect in the connection menu
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.17
-packaged_at: 2026-12-17T04:10:35.362485323Z
+        PilotDeck v2026.12.18
+        - feat(permissions): redesign access controls, tool rules and model-assisted approvals
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.18
+packaged_at: 2026-12-18T10:13:50.984911725Z
 reviews:
     - id: 24734
       source:
