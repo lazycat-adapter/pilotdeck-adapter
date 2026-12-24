@@ -1,26 +1,28 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.18
-    ref: refs/tags/v2026.12.18
-    revision: 10091d07309461e4f8ac734b2b46db23518ae41d
-    tag: v2026.12.18
-fingerprint: sha256:1f1e2db3cea0b37a3b7039a08b8cdf1f95e312ec59dff6e6f7183fe4ece87de4
-status: submitted
+    version: 2026.12.24
+    ref: refs/tags/v2026.12.24
+    revision: 1cf4107dbb1d3a718c7c2bcb0c087452183f2b6d
+    tag: v2026.12.24
+fingerprint: sha256:8c5d73162c603217fffff316b14b736042e6549eb2c8375492729293e1dad3b7
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-1f1e2db3cea0:24h@sha256:b913e600e259db582e80bf4ff1364065a96cd72e8b83c9d32a87c7a0fcedd5a4
-      source_digest: sha256:b913e600e259db582e80bf4ff1364065a96cd72e8b83c9d32a87c7a0fcedd5a4
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-1f1e2db3cea0:96439123c2959888
+      source_ref: ttl.sh/lazycat-pilotdeck1-8c5d73162c60:24h@sha256:818681523963964506d2bed5a26f4c95fd50d3552361455c5b56e9686098f864
+      source_digest: sha256:818681523963964506d2bed5a26f4c95fd50d3552361455c5b56e9686098f864
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-8c5d73162c60:8c76b94a3b42b4d4
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.18
-    lpk_sha256: 8ed5c06f91e74e27533163be7373447142f814338a4554f68e911138a4f7524c
+    version: 2026.12.24
+    lpk_sha256: 61a876a2224f0e7eb7178424ba4d2a6a81f768b0e0782daf79927ca9db1c4ee4
     changelog: |-
-        PilotDeck v2026.12.18
-        - feat(permissions): redesign access controls, tool rules and model-assisted approvals
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.18
-packaged_at: 2026-12-18T10:13:50.984911725Z
+        PilotDeck v2026.12.24
+        - Fix bundled Python cold starts and localize chat file review
+        - fix(context): recover long sessions from compaction failures
+        - Use native desktop folder dialogs and create folders in one step for SSH and web
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.24
+packaged_at: 2026-12-24T11:06:21.010567745Z
 reviews:
     - id: 24734
       source:
