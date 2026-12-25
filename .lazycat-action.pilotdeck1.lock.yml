@@ -1,28 +1,33 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.24
-    ref: refs/tags/v2026.12.24
-    revision: 1cf4107dbb1d3a718c7c2bcb0c087452183f2b6d
-    tag: v2026.12.24
-fingerprint: sha256:8c5d73162c603217fffff316b14b736042e6549eb2c8375492729293e1dad3b7
-status: submitted
+    version: 2026.12.25
+    ref: refs/tags/v2026.12.25-r2
+    revision: f41ea43cf58b1c383eeb95fb80ed3eaf0db2646d
+    tag: v2026.12.25-r2
+fingerprint: sha256:cbc7790aa4e471c23e82f8cd04a3b33d4e3cfe714e02b5c5dddd570c6e0f7549
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-8c5d73162c60:24h@sha256:818681523963964506d2bed5a26f4c95fd50d3552361455c5b56e9686098f864
-      source_digest: sha256:818681523963964506d2bed5a26f4c95fd50d3552361455c5b56e9686098f864
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-8c5d73162c60:8c76b94a3b42b4d4
+      source_ref: ttl.sh/lazycat-pilotdeck1-cbc7790aa4e4:24h@sha256:556a028173933c84d7471d0ed1049fb8526f344130df6fc051287616cfd6adde
+      source_digest: sha256:556a028173933c84d7471d0ed1049fb8526f344130df6fc051287616cfd6adde
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-cbc7790aa4e4:c42545ac8786d6c1
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.24
-    lpk_sha256: 61a876a2224f0e7eb7178424ba4d2a6a81f768b0e0782daf79927ca9db1c4ee4
+    version: 2026.12.25
+    lpk_sha256: 292bad2a28d2213b62f33b666b25f34d637750fcc70a71e2e901cf8ac9c1169f
     changelog: |-
-        PilotDeck v2026.12.24
-        - Fix bundled Python cold starts and localize chat file review
-        - fix(context): recover long sessions from compaction failures
-        - Use native desktop folder dialogs and create folders in one step for SSH and web
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.24
-packaged_at: 2026-12-24T11:06:21.010567745Z
+        PilotDeck v2026.12.25-r2
+        - fix(context): preserve summary KV cache and compact earlier
+        - feat(tools): make write snapshot enforcement configurable (default off)
+        - fix(tools): tolerate LF/CRLF differences in edit_file
+        - fix(runtime): unify workspace temp paths and diagnose Windows /tmp failures
+        - fix: preserve Chinese output across stream and pagination boundaries
+        - fix(tools): match Windows symlink writes and preserve tool result paths
+        - feat(model): add opt-in session affinity for Chat Completions gateways
+        - perf(chat): skip unchanged tool rows during streaming replies
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.25-r2
+packaged_at: 2026-12-25T11:18:20.345777672Z
 reviews:
     - id: 24734
       source:
@@ -165,7 +170,7 @@ reviews:
       fingerprint: sha256:8c5d73162c603217fffff316b14b736042e6549eb2c8375492729293e1dad3b7
       application_version: 2026.12.24
       lpk_sha256: 61a876a2224f0e7eb7178424ba4d2a6a81f768b0e0782daf79927ca9db1c4ee4
-      status: waiting
+      status: approved
       created_at: 2026-12-24T11:06:48.002Z
       submitted_at: 2026-12-24T11:06:48.12537629Z
-      checked_at: 2026-12-24T11:06:48.125376963Z
+      checked_at: 2026-12-25T11:06:32.740059699Z
