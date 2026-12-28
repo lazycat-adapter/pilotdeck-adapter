@@ -1,23 +1,23 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.25
-    ref: refs/tags/v2026.12.25-r2
-    revision: f41ea43cf58b1c383eeb95fb80ed3eaf0db2646d
-    tag: v2026.12.25-r2
-fingerprint: sha256:cbc7790aa4e471c23e82f8cd04a3b33d4e3cfe714e02b5c5dddd570c6e0f7549
-status: submitted
+    version: 2026.12.28
+    ref: refs/tags/v2026.12.28
+    revision: 914c80e9635fad8232af12950898142785658c27
+    tag: v2026.12.28
+fingerprint: sha256:c01e170208bb53070e6ce1abfdc06b02c5823c3eaad9390ea80c86c71bb46734
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-cbc7790aa4e4:24h@sha256:556a028173933c84d7471d0ed1049fb8526f344130df6fc051287616cfd6adde
-      source_digest: sha256:556a028173933c84d7471d0ed1049fb8526f344130df6fc051287616cfd6adde
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-cbc7790aa4e4:c42545ac8786d6c1
+      source_ref: ttl.sh/lazycat-pilotdeck1-c01e170208bb:24h@sha256:f5726286b41fb6a9669527b8c7332097257b1a07f86f0c28a3d0f9c78bf18008
+      source_digest: sha256:f5726286b41fb6a9669527b8c7332097257b1a07f86f0c28a3d0f9c78bf18008
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-c01e170208bb:a852461b2098be06
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.25
-    lpk_sha256: 292bad2a28d2213b62f33b666b25f34d637750fcc70a71e2e901cf8ac9c1169f
+    version: 2026.12.28
+    lpk_sha256: 1be584c1bfd353f7f7f837b577d69254aa95ba74069148d7876b5abccab8d6de
     changelog: |-
-        PilotDeck v2026.12.25-r2
+        PilotDeck v2026.12.28
         - fix(context): preserve summary KV cache and compact earlier
         - feat(tools): make write snapshot enforcement configurable (default off)
         - fix(tools): tolerate LF/CRLF differences in edit_file
@@ -26,8 +26,8 @@ application:
         - fix(tools): match Windows symlink writes and preserve tool result paths
         - feat(model): add opt-in session affinity for Chat Completions gateways
         - perf(chat): skip unchanged tool rows during streaming replies
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.25-r2
-packaged_at: 2026-12-25T11:18:20.345777672Z
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.28
+packaged_at: 2026-12-28T12:40:04.807535585Z
 reviews:
     - id: 24734
       source:
