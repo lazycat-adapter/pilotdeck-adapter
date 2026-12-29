@@ -1,33 +1,26 @@
 version: 2
 source:
     kind: git
-    version: 2026.12.28
-    ref: refs/tags/v2026.12.28
-    revision: 914c80e9635fad8232af12950898142785658c27
-    tag: v2026.12.28
-fingerprint: sha256:c01e170208bb53070e6ce1abfdc06b02c5823c3eaad9390ea80c86c71bb46734
-status: submitted
+    version: 2026.12.29
+    ref: refs/tags/v2026.12.29
+    revision: 876ed482e6488d5a4e79160e7a05fe1aeed91498
+    tag: v2026.12.29
+fingerprint: sha256:ab12377027ebe25c176218d9da6d996630c369f0b6590ef420a8ab7d28cd5f0b
+status: packaged
 images:
     - id: pilotdeck
-      source_ref: ttl.sh/lazycat-pilotdeck1-c01e170208bb:24h@sha256:f5726286b41fb6a9669527b8c7332097257b1a07f86f0c28a3d0f9c78bf18008
-      source_digest: sha256:f5726286b41fb6a9669527b8c7332097257b1a07f86f0c28a3d0f9c78bf18008
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-c01e170208bb:a852461b2098be06
+      source_ref: ttl.sh/lazycat-pilotdeck1-ab12377027eb:24h@sha256:3ca39e9158928adc1066427039cb19ff7cef5304c617d34af6ed85f5868334dc
+      source_digest: sha256:3ca39e9158928adc1066427039cb19ff7cef5304c617d34af6ed85f5868334dc
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-pilotdeck1-ab12377027eb:5875340ae3d68b17
 application:
     package: cloud.lazycat.app.pilotdeck1
-    version: 2026.12.28
-    lpk_sha256: 1be584c1bfd353f7f7f837b577d69254aa95ba74069148d7876b5abccab8d6de
+    version: 2026.12.29
+    lpk_sha256: 46cce0df3acdf58dd03f39c5512a6f283a0e67834b9d6e48ef2df3e1a37f8c62
     changelog: |-
-        PilotDeck v2026.12.28
-        - fix(context): preserve summary KV cache and compact earlier
-        - feat(tools): make write snapshot enforcement configurable (default off)
-        - fix(tools): tolerate LF/CRLF differences in edit_file
-        - fix(runtime): unify workspace temp paths and diagnose Windows /tmp failures
-        - fix: preserve Chinese output across stream and pagination boundaries
-        - fix(tools): match Windows symlink writes and preserve tool result paths
-        - feat(model): add opt-in session affinity for Chat Completions gateways
-        - perf(chat): skip unchanged tool rows during streaming replies
-        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.28
-packaged_at: 2026-12-28T12:40:04.807535585Z
+        PilotDeck v2026.12.29
+        - feat(model): enable native session affinity by default for OpenAI Chat and Responses
+        https://github.com/OpenBMB/PilotDeck/releases/tag/v2026.12.29
+packaged_at: 2026-12-29T11:53:15.581946621Z
 reviews:
     - id: 24734
       source:
@@ -198,7 +191,7 @@ reviews:
       fingerprint: sha256:c01e170208bb53070e6ce1abfdc06b02c5823c3eaad9390ea80c86c71bb46734
       application_version: 2026.12.28
       lpk_sha256: 1be584c1bfd353f7f7f837b577d69254aa95ba74069148d7876b5abccab8d6de
-      status: waiting
+      status: approved
       created_at: 2026-12-28T12:40:30.574Z
       submitted_at: 2026-12-28T12:40:30.734390485Z
-      checked_at: 2026-12-28T12:40:30.734390997Z
+      checked_at: 2026-12-29T11:40:32.296911476Z
