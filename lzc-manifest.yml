@@ -101,8 +101,8 @@ application:
               downloadAnchor: true
 services:
   pilotdeck:
-    # upstream: ttl.sh/lazycat-pilotdeck1-ab12377027eb:24h@sha256:3ca39e9158928adc1066427039cb19ff7cef5304c617d34af6ed85f5868334dc
-    image: registry.lazycat.cloud/peter/lazycat-pilotdeck1-ab12377027eb:5875340ae3d68b17
+    # upstream: ttl.sh/lazycat-pilotdeck1-d25d7c3d4e57:24h@sha256:17a0b984f72db366323042653ec76dd37993536e4642dfd72538bdd3dd96eee1
+    image: registry.lazycat.cloud/peter/lazycat-pilotdeck1-d25d7c3d4e57:4b99c10c3b5e9516
     environment:
       - HOST=0.0.0.0
       - SERVER_PORT=3001
